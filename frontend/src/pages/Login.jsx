@@ -14,24 +14,18 @@ const ROLE_TABS = [
     icon: '👨‍🏫',
     label: 'Teacher',
     guidance: 'For teachers: manage your own courses, QR attendance, classroom and reports.',
-    demoEmail: 'teacher@attendify.demo',
-    demoPassword: 'Teacher123',
   },
   {
     id: 'student',
     icon: '🎓',
     label: 'Student',
     guidance: 'For students: join courses with a code, scan QR for attendance and order from the canteen.',
-    demoEmail: 'student@attendify.demo',
-    demoPassword: 'Student123',
   },
   {
     id: 'canteen',
     icon: '🍽️',
     label: 'Canteen Manager',
     guidance: 'For the canteen manager: manage the menu, orders, stock and payments.',
-    demoEmail: 'canteen@attendify.demo',
-    demoPassword: 'Canteen123',
   },
 ];
 
@@ -113,12 +107,6 @@ export default function Login() {
 
         <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950" aria-live="polite">
           <p className="font-medium">{t(activeRole.guidance)}</p>
-          <p className="mt-2 text-xs leading-relaxed text-amber-900">
-            <span className="font-bold">{t('Demo login:')}</span>{' '}
-            <span className="break-all font-mono">{activeRole.demoEmail}</span>
-            {' / '}
-            <span className="font-mono">{activeRole.demoPassword}</span>
-          </p>
           <p className="mt-2 border-t border-amber-200/80 pt-2 text-xs font-semibold leading-relaxed text-teal-900">
             {t('Use your own email and password — your account decides your role automatically.')}
           </p>
@@ -127,7 +115,7 @@ export default function Login() {
         <div className="space-y-4">
           <Alert>{error}</Alert>
           <div><label className="mb-1 block font-medium">{t('Email')}</label>
-            <input className="input" type="email" required placeholder={activeRole.demoEmail} autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+            <input className="input" type="email" required placeholder="you@example.com" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><label className="mb-1 block font-medium">{t('Password')}</label>
             <input className="input" type="password" required placeholder={t('Your password')} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
           <button className="btn-primary w-full" disabled={busy}>{busy ? <><span className="spinner" aria-hidden /> {t('Logging in…')}</> : t('Login →')}</button>

@@ -25,7 +25,6 @@ const bn = {
   'For teachers: manage your own courses, QR attendance, classroom and reports.': 'শিক্ষকদের জন্য: নিজের কোর্স, QR উপস্থিতি, ক্লাসরুম আর রিপোর্ট পরিচালনা করুন।',
   'For students: join courses with a code, scan QR for attendance and order from the canteen.': 'ছাত্রদের জন্য: কোড দিয়ে কোর্সে যোগ দিন, QR স্ক্যান করে উপস্থিতি দিন আর ক্যান্টিন থেকে অর্ডার করুন।',
   'For the canteen manager: manage the menu, orders, stock and payments.': 'ক্যান্টিন ম্যানেজারের জন্য: মেনু, অর্ডার, স্টক আর পেমেন্ট পরিচালনা করুন।',
-  'Demo login:': 'ডেমো লগইন:',
   'Use your own email and password — your account decides your role automatically.': 'নিজের ইমেইল আর পাসওয়ার্ড ব্যবহার করুন — আপনার অ্যাকাউন্টই স্বয়ংক্রিয়ভাবে আপনার ভূমিকা ঠিক করে দেবে।',
   'Teacher, student and canteen manager can all register directly with their own ID, email and password.': 'শিক্ষক, ছাত্র ও ক্যান্টিন ম্যানেজার সবাই নিজের ID, ইমেইল ও পাসওয়ার্ড দিয়ে সরাসরি রেজিস্টার করতে পারবেন।',
   'This registration is for students only.': 'এই রেজিস্ট্রেশন শুধু ছাত্রদের জন্য।',
