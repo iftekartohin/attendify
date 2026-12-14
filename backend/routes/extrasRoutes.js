@@ -9,9 +9,10 @@ const router = express.Router();
 router.use(protect);
 const teacher = authorize('teacher');
 const student = authorize('student');
-// Canteen work is separate from teaching: teacher OR the dedicated
-// canteen-manager role may manage menu/orders/payment settings/sales.
-const canteenManager = authorize('teacher', 'canteen');
+// Canteen management belongs ONLY to the dedicated canteen-manager role.
+// Teacher and student are both customers: they order food, see own orders.
+const canteenManager = authorize('canteen');
+const canteenCustomer = authorize('teacher', 'student');
 // The canteen role may use ONLY canteen endpoints in this router
 // (plus own notifications + profile via /api/auth). Everything else is denied.
 router.use((req, res, next) => {
@@ -97,20 +98,20 @@ router.get('/events', campus.listEvents);
 router.post('/events', teacher, campus.createEvent);
 router.delete('/events/:id', teacher, campus.deleteEvent);
 
-// Campus canteen (canteen manager / teacher manages menu/orders, student orders)
+// Campus canteen (only canteen manager manages; teacher + student order)
 router.get('/canteen/menu', campus.listMenu);
 router.post('/canteen/menu', canteenManager, campus.createMenuItem);
 router.put('/canteen/menu/:id', canteenManager, campus.updateMenuItem);
 router.delete('/canteen/menu/:id', canteenManager, campus.deleteMenuItem);
 router.get('/canteen/settings', campus.getCanteenSettings);
 router.put('/canteen/settings', canteenManager, campus.updateCanteenSettings);
-router.post('/canteen/payment-qr', student, campus.paymentQr);
-router.post('/canteen/orders', student, campus.createOrder);
-router.post('/canteen/orders/:id/payment', student, campus.submitTransaction);
+router.post('/canteen/payment-qr', canteenCustomer, campus.paymentQr);
+router.post('/canteen/orders', canteenCustomer, campus.createOrder);
+router.post('/canteen/orders/:id/payment', canteenCustomer, campus.submitTransaction);
 router.patch('/canteen/orders/:id/payment', canteenManager, campus.decidePayment);
 router.get('/canteen/orders', campus.listOrders);
 router.patch('/canteen/orders/:id', canteenManager, campus.updateOrderStatus);
-router.post('/canteen/orders/:id/rate', student, campus.rateOrder);
+router.post('/canteen/orders/:id/rate', canteenCustomer, campus.rateOrder);
 router.get('/canteen/sales', canteenManager, campus.salesSummary);
 
 module.exports = router;

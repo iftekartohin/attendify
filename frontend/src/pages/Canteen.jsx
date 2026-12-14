@@ -34,10 +34,10 @@ const payLabel = (o, t) => {
 export default function Canteen() {
   const { t } = useLanguage();
   const { user } = useAuth();
-  // Canteen work belongs to the canteen manager (teacher keeps access for
-// demo/oversight). Students order; managers manage menu/orders/sales.
-  const isManager = user?.role === 'teacher' || user?.role === 'canteen';
-  const isStudent = user?.role === 'student';
+  // Management belongs ONLY to the canteen manager. Teacher and student
+  // are both customers here: menu, cart, own orders, TrxID, rating.
+  const isManager = user?.role === 'canteen';
+  const isCustomer = user?.role === 'teacher' || user?.role === 'student';
   const [items, setItems] = useState([]);
   const [menuPagination, setMenuPagination] = useState(null);
   const [menuPage, setMenuPage] = useState(1);
@@ -232,7 +232,7 @@ export default function Canteen() {
             {i.stock !== null && i.stock !== undefined && !i.soldOut && (
               <p className="text-sm font-semibold text-teal-700">{t('Stock left: {count}', { count: i.stock })}</p>
             )}
-            {isStudent && !i.soldOut && (
+            {isCustomer && !i.soldOut && (
               <div className="flex items-center gap-2 pt-1">
                 <button className="btn-outline px-3" onClick={() => setCart((c) => ({ ...c, [i._id]: Math.max(0, (c[i._id] || 0) - 1) }))}>−</button>
                 <span className="w-8 text-center font-bold">{cart[i._id] || 0}</span>
@@ -266,7 +266,7 @@ export default function Canteen() {
       </div>
       <Pagination pagination={menuPagination} onPageChange={setMenuPage} />
 
-      {isStudent && cartLines.length > 0 && (
+      {isCustomer && cartLines.length > 0 && (
         <div className="card space-y-3">
           <h3 className="text-xl font-bold">{t('Your cart')}</h3>
           {cartLines.map((i) => <p key={i._id}>{i.emoji} {i.name} × {cart[i._id]} — ৳{i.price * cart[i._id]}</p>)}

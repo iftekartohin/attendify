@@ -324,4 +324,4 @@ migration as follow-up work. The schema in §4 is ready either way.
 | Component | `diagrams/component.png/.mmd` | Frontend/backend components and dependencies |
 
 
-> Update (2026-12-14): a separate **Canteen Manager** role (`canteen`) manages only the canteen (menu, orders, payment settings, sales); teacher work stays separate and the teacher keeps oversight access. Canteen accounts are created only via `backend/scripts/createCanteenManager.js` (no self-registration). Delivery orders add a delivery charge (default ৳20, editable in Payment Settings) to the total; pickup is free.
+> Update (2026-12-14): a separate **Canteen Manager** role (`canteen`) manages only the canteen (menu, orders, payment settings, sales); teacher work stays separate; canteen management is canteen-manager only, teacher and student both order as customers, new-order notifications go only to the canteen manager. Canteen accounts are created only via `backend/scripts/createCanteenManager.js` (no self-registration). Delivery orders add a delivery charge (default ৳20, editable in Payment Settings) to the total; pickup is free.

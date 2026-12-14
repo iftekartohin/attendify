@@ -18,13 +18,13 @@ const notifyCourseStudents = async (courseId, type, title, body = '', link = '')
 };
 
 // Notify every active user with one of the given roles (e.g. new canteen
-// order -> canteen managers + teachers). linkForRole(role) picks the link.
+// order -> canteen managers only). linkForRole may be a string or (role)=>link.
 const notifyRoles = async (roles, type, title, body = '', linkForRole = () => '') => {
   try {
     const users = await User.find({ role: { $in: roles }, status: 'active' }).select('_id role').lean();
     if (users.length) {
       await Notification.insertMany(users.map((u) => ({
-        userId: u._id, type, title, body, link: linkForRole(u.role),
+        userId: u._id, type, title, body, link: typeof linkForRole === 'function' ? linkForRole(u.role) : linkForRole,
       })));
     }
   } catch (e) { /* ignore */ }

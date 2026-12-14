@@ -86,7 +86,7 @@ an admin/super-user role (teacher accounts are created by a secure script).
 ## 3. Users and roles
 | Role | Description | Account creation |
 |---|---|---|
-| Teacher | Owns courses; runs QR sessions; publishes classroom content; manages library/events; canteen oversight access | **Cannot self-register** — created only by `backend/scripts/createTeacher.js` (or demo seed) |
+| Teacher | Owns courses; runs QR sessions; publishes classroom content; manages library/events; canteen customer (orders food, no management access) | **Cannot self-register** — created only by `backend/scripts/createTeacher.js` (or demo seed) |
 | Canteen Manager | Manages only the canteen: menu, orders/status, payment settings + TrxID/cash verification, sales. No course/attendance/classroom access | **Cannot self-register** — created only by `backend/scripts/createCanteenManager.js` (or demo seed) |
 | Student | Enrolls in courses; marks attendance; uses classroom, campus and canteen services | Self-registration (role is forced to `student` by the server) |
 
@@ -143,14 +143,14 @@ an admin/super-user role (teacher accounts are created by a secure script).
 - **FR-36** The teacher shall publish campus events/club notices; all users shall view them.
 
 ### 4.8 Campus canteen
-- **FR-37** The teacher (canteen manager) shall manage the menu (name, description, price, category, sold-out toggle); sold-out items shall not be orderable.
-- **FR-38** A student shall build a cart and place a pre-order with pickup time, choosing **pickup** or **delivery** (classroom/hostel location; optional delivery fee set by the canteen).
-- **FR-39** Payment options shall be: (a) **Cash on Delivery** — pay at the counter or to the rider; order stays `unpaid` until the canteen marks cash received; (b) **bKash/Nagad manual QR** — checkout shows a QR containing the canteen number, amount, and order reference plus a copy-number button; the student pays in the bKash/Nagad app and submits the TrxID.
-- **FR-40** Payment status shall move `unpaid → pending_verification → paid`; the canteen shall verify or reject a submitted TrxID (reject returns the order to `unpaid` with a note). A student shall not verify their own payment.
-- **FR-41** The teacher shall set the bKash/Nagad numbers, account name, and delivery fee in Payment Settings (stored in the database).
+- **FR-37** Only the canteen manager shall manage the menu (name, description, price, category, sold-out toggle); sold-out items shall not be orderable.
+- **FR-38** A teacher or student (customer) shall build a cart and place a pre-order with pickup time, choosing **pickup** or **delivery** (classroom/hostel location; optional delivery fee set by the canteen).
+- **FR-39** Payment options shall be: (a) **Cash on Delivery** — pay at the counter or to the rider; order stays `unpaid` until the canteen marks cash received; (b) **bKash/Nagad manual QR** — checkout shows a QR containing the canteen number, amount, and order reference plus a copy-number button; the customer pays in the bKash/Nagad app and submits the TrxID.
+- **FR-40** Payment status shall move `unpaid → pending_verification → paid`; the canteen shall verify or reject a submitted TrxID (reject returns the order to `unpaid` with a note). A customer shall not verify their own payment; teachers have no canteen management access.
+- **FR-41** Only the canteen manager shall set the bKash/Nagad numbers, account name, and delivery fee in Payment Settings (stored in the database).
 - **FR-42** Order status shall progress Received → Preparing → Ready → Completed (pickup) or Received → Preparing → Out for delivery → Delivered (delivery), with a warning before completing an unpaid order; each order shall have a QR pickup token.
-- **FR-43** The student shall see order history and rate a completed order (1–5).
-- **FR-44** The teacher shall see a canteen panel: orders, payment verification, and daily sales split by payment method with paid/unpaid/pending totals.
+- **FR-43** The customer (teacher/student) shall see own order history and rate a completed order (1–5).
+- **FR-44** Only the canteen manager shall see the canteen management panel: orders, payment verification, and daily sales split by payment method with paid/unpaid/pending totals.
 
 ### 4.9 Interface
 - **FR-45** The UI shall offer a Bangla/English toggle (login, register, and sidebar); the choice shall persist in the browser; user-entered content stays as entered.
@@ -247,7 +247,7 @@ events, to-do, CGPA, profile, and digital ID in the same app.
 - **C-06** Free-tier hosting (Render free plan + Atlas free cluster) — cold starts are possible.
 
 ## 8. Assumptions
-- **A-01** One institution; canteen work is assigned to a separate Canteen Manager account, teacher work stays separate (teacher keeps oversight access for demo). Delivery charge default ৳20 (editable), pickup free.
+- **A-01** One institution; canteen work is assigned to a separate Canteen Manager account, teacher work stays separate; canteen management access is canteen-manager only and teacher/student both order as customers. New-order notifications go only to the canteen manager. Delivery charge default ৳20 (editable), pickup free.
 - **A-02** Students have a smartphone with a browser and camera.
 - **A-03** The teacher displays the QR in the classroom (projector/screen) and students are physically present.
 - **A-04** Demo seed data (teacher/student accounts, a course, canteen menu, placeholder payment numbers) is replaced with real data before real use.

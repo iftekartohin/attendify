@@ -2,6 +2,12 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { Book, BookIssue, Event, MenuItem, Order, CanteenSettings } = require('../models/Extras');
 const { notify, notifyRoles } = require('../utils/notify');
+const User = require('../models/User');
+// Customer's own canteen page link depends on their role.
+const customerLink = async (userId) => {
+  const u = await User.findById(userId).select('role').lean();
+  return u?.role === 'teacher' ? '/teacher/canteen' : '/student/canteen';
+};
 const { parsePagination } = require('../utils/pagination');
 
 // Escape user search text before using it in a RegExp (search must be a
@@ -313,19 +319,19 @@ const createOrder = wrap(async (req, res) => {
     transactionId: method !== 'cash' && transactionId ? String(transactionId).trim().toUpperCase() : '',
     pickupCode: crypto.randomBytes(4).toString('hex').toUpperCase(),
   });
-  await notify(req.user._id, 'order', 'Order received', `Code ${order.pickupCode} · total ৳${total} · ${method === 'cash' ? 'Cash on Delivery' : PAYMENT_LABELS[method]}`, '/student/canteen');
-  // New-order alert for the people who run the canteen: canteen manager
-  // account(s) and teacher(s) (oversight), with a bell notification.
+  await notify(req.user._id, 'order', 'Order received', `Code ${order.pickupCode} · total ৳${total} · ${method === 'cash' ? 'Cash on Delivery' : PAYMENT_LABELS[method]}`, req.user.role === 'teacher' ? '/teacher/canteen' : '/student/canteen');
+  // New-order alert ONLY for canteen manager account(s) (bell notification).
+  // Teachers are customers here, so they do not get management alerts.
   const summary = lines.map((l) => `${l.name} ×${l.qty}`).join(', ');
   await notifyRoles(
-    ['canteen', 'teacher'], 'order', 'New canteen order 🍽️',
+    ['canteen'], 'order', 'New canteen order 🍽️',
     `${req.user.name}: ${summary} · total ৳${total}${isDelivery ? ` (incl. ৳${deliveryFee} delivery) · deliver to ${order.deliveryLocation}` : ' · pickup'} · code ${order.pickupCode}`,
-    (role) => (role === 'canteen' ? '/canteen' : '/teacher/canteen')
+    '/canteen'
   );
   res.status(201).json({ message: 'Order placed.', order: await orderView(order, settings) });
 });
 const listOrders = wrap(async (req, res) => {
-  const filter = req.user.role === 'student' ? { studentId: req.user._id } : {};
+  const filter = req.user.role === 'canteen' ? {} : { studentId: req.user._id };
   // Historical cap of 100 kept when no page is requested.
   const pg = parsePagination(req, { defaultLimit: 100 });
   const total = await Order.countDocuments(filter);
@@ -345,14 +351,14 @@ const updateOrderStatus = wrap(async (req, res) => {
   }
   order.status = status;
   await order.save();
-  await notify(order.studentId, 'order', `Order ${status}`, `Code ${order.pickupCode}`, '/student/canteen');
+  await notify(order.studentId, 'order', `Order ${status}`, `Code ${order.pickupCode}`, await customerLink(order.studentId));
   const settings = settingsView(await getSettingsDoc());
   const warning = ['Completed', 'Delivered'].includes(status) && order.paymentStatus !== 'paid'
     ? 'Warning: this order is still UNPAID. Collect the cash / verify the TrxID.'
     : undefined;
   res.json({ message: `Order marked ${status}.`, warning, order: await orderView(order, settings) });
 });
-// Student submits the TrxID after paying by bKash/Nagad QR.
+// Customer (teacher/student) submits the TrxID after paying by bKash/Nagad QR.
 const submitTransaction = wrap(async (req, res) => {
   const order = await Order.findOne({ _id: req.params.id, studentId: req.user._id });
   if (!order) return res.status(404).json({ message: 'Order not found.' });
@@ -369,7 +375,7 @@ const submitTransaction = wrap(async (req, res) => {
   const settings = settingsView(await getSettingsDoc());
   res.json({ message: 'TrxID submitted. The canteen will verify it.', order: await orderView(order, settings) });
 });
-// Canteen (teacher role) verifies QR payment or collects cash on handover.
+// Canteen manager verifies QR payment or collects cash on handover.
 const decidePayment = wrap(async (req, res) => {
   const { action, note } = req.body || {};
   if (!['verify', 'reject', 'mark_paid'].includes(action)) {
@@ -402,7 +408,7 @@ const decidePayment = wrap(async (req, res) => {
   await notify(order.studentId, 'order',
     order.paymentStatus === 'paid' ? 'Payment confirmed ✅' : 'Payment not verified',
     order.paymentStatus === 'paid' ? `Order ${order.pickupCode} · ৳${order.total} paid` : order.paymentNote,
-    '/student/canteen');
+    await customerLink(order.studentId));
   const settings = settingsView(await getSettingsDoc());
   res.json({
     message: order.paymentStatus === 'paid' ? 'Payment marked as paid.' : 'Payment rejected — order is unpaid again.',

@@ -92,11 +92,11 @@ Separate code packages per member: `attendify-tohin-frontend.zip`,
     "Cash received".
   - **bKash QR / Nagad QR (manual)** — checkout shows a QR code containing
     the canteen's number + amount + order reference, with a copy-number
-    button. The student pays in the bKash/Nagad app and submits the
+    button. The customer (teacher or student) pays in the bKash/Nagad app and submits the
     Transaction ID (TrxID); the canteen verifies it and marks the order
     paid (or rejects it back to unpaid with a note). Payment status:
     `unpaid → pending_verification → paid`.
-  - Teacher/canteen sets the bKash/Nagad numbers, account name and delivery
+  - Only the canteen manager sets the bKash/Nagad numbers, account name and delivery
     fee in **Canteen → Payment Settings** (stored in the database). Demo
     seed uses clearly labelled placeholder numbers (`01700000000` /
     `01800000000`) — replace them with the real canteen numbers before
@@ -109,8 +109,8 @@ Separate code packages per member: `attendify-tohin-frontend.zip`,
   - Order status: Received → Preparing → Ready → Completed (pickup) or
     Received → Preparing → Out for delivery → Delivered (delivery), with an
     unpaid warning before completing an unpaid order, QR pickup token,
-    order history + rating, payment badges, new-order bell notification to
-    canteen manager + teacher, and a canteen-manager panel (separate `canteen` role; teacher keeps oversight access) (menu, orders, payment verification, daily sales split by
+    order history + rating, payment badges, new-order bell notification to the
+    canteen manager only, and a canteen-manager panel (separate `canteen` role — management access is canteen-manager only; teacher and student both order as customers) (menu, orders, payment verification, daily sales split by
     payment method with paid/unpaid/pending totals)
 - **Design:** deep teal/emerald + warm amber palette on warm off-white,
   gradient hero banners, rounded cards with soft shadows, icon navigation,
@@ -235,12 +235,12 @@ npm run dev              # http://localhost:5173
 | POST/GET | `/api/feedback` | student rates, teacher summary |
 | GET/POST | `/api/books`, `/api/books/:id/issue`, `/api/book-issues` | library |
 | GET/POST/DELETE | `/api/events` | teacher publishes |
-| GET/POST/PUT/DELETE | `/api/canteen/menu` | teacher manages |
-| POST/GET/PATCH | `/api/canteen/orders` (+ `/:id/rate`), GET `/api/canteen/sales` | student orders, teacher manages |
-| GET/PUT | `/api/canteen/settings` | teacher sets bKash/Nagad numbers + delivery fee |
+| GET/POST/PUT/DELETE | `/api/canteen/menu` | canteen manager manages |
+| POST/GET/PATCH | `/api/canteen/orders` (+ `/:id/rate`), GET `/api/canteen/sales` | teacher + student order (own orders), canteen manager manages all |
+| GET/PUT | `/api/canteen/settings` | canteen manager sets bKash/Nagad numbers + delivery fee |
 | POST | `/api/canteen/payment-qr` | checkout QR (number + amount) |
-| POST | `/api/canteen/orders/:id/payment` | student submits TrxID |
-| PATCH | `/api/canteen/orders/:id/payment` | teacher verify / reject / mark cash paid |
+| POST | `/api/canteen/orders/:id/payment` | customer (teacher/student) submits TrxID |
+| PATCH | `/api/canteen/orders/:id/payment` | canteen manager verify / reject / mark cash paid |
 
 ## Testing
 ```bash

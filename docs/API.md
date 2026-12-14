@@ -260,7 +260,7 @@ Only the SHA-256 hash of the QR token is stored. Anti-proxy: rotating QR
 | GET | `/books?q=` | 🔑 | Search title/author/category (substring). Paginated |
 | POST | `/books` | T | Body `{ title, author?, category?, copies? }` |
 | POST | `/books/:id/issue` | S | Request issue (409 if already pending/approved) |
-| GET | `/book-issues` | 🔑 | Student: own. Teacher: all. Paginated |
+| GET | `/book-issues` | 🔑 | Teacher/student: own. Canteen manager: all. Paginated |
 | PATCH | `/book-issues/:id` | T | Body `{ status: approved\|rejected\|returned }` (updates availability) |
 | GET | `/events` | 🔑 | Events. Paginated |
 | POST | `/events` | T | Body `{ title, description?, date?, venue?, club? }` |
@@ -269,7 +269,7 @@ Only the SHA-256 hash of the QR token is stored. Anti-proxy: rotating QR
 ### Campus canteen (Cash on Delivery + manual bKash/Nagad QR)
 
 Payment note: bKash/Nagad here is **manual QR payment** (QR contains the
-canteen number + amount + order reference; the student pays in the app
+canteen number + amount + order reference; the customer (teacher/student) pays in the app
 and submits the TrxID; the canteen verifies it). It is **not** the
 official bKash/Nagad merchant gateway and no money moves through this
 server. Cash on Delivery / cash at counter is always available.
@@ -277,19 +277,19 @@ server. Cash on Delivery / cash at counter is always available.
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/canteen/menu` | 🔑 | Menu items. Paginated |
-| POST | `/canteen/menu` | T | Body `{ name, price, emoji?, category?, description? }` |
-| PUT | `/canteen/menu/:id` | T | Update fields incl. `soldOut` |
-| DELETE | `/canteen/menu/:id` | T | Delete item |
+| POST | `/canteen/menu` | Canteen | Body `{ name, price, emoji?, category?, description? }` |
+| PUT | `/canteen/menu/:id` | Canteen | Update fields incl. `soldOut` |
+| DELETE | `/canteen/menu/:id` | Canteen | Delete item |
 | GET | `/canteen/settings` | 🔑 | `{ bkashNumber, nagadNumber, accountName, deliveryFee, usingDemoNumbers }` |
-| PUT | `/canteen/settings` | T | Update numbers/fee (numbers validated) |
+| PUT | `/canteen/settings` | Canteen | Update numbers/fee (numbers validated) |
 | POST | `/canteen/payment-qr` | 🔑 | Body `{ paymentMethod: bkash\|nagad, amount }` → checkout QR |
-| POST | `/canteen/orders` | S | Body `{ items: [{ itemId, qty }], pickupTime?, paymentMethod: cash\|bkash\|nagad, transactionId?, fulfilment: pickup\|delivery, deliveryLocation? }` → order with pickup QR (+ payment QR if unpaid QR method) |
-| GET | `/canteen/orders` | 🔑 | Student: own. Teacher: all. Paginated |
-| PATCH | `/canteen/orders/:id` | T | Body `{ status: Received\|Preparing\|Ready\|Out for delivery\|Delivered\|Completed\|Cancelled }` (+ `warning` if completing unpaid) |
-| POST | `/canteen/orders/:id/payment` | S | Submit TrxID: body `{ transactionId }` → `pending_verification` |
-| PATCH | `/canteen/orders/:id/payment` | T | Body `{ action: verify\|reject\|mark_paid, note? }` |
-| POST | `/canteen/orders/:id/rate` | S | Body `{ rating: 1–5 }` |
-| GET | `/canteen/sales` | T | Today's `{ totalOrders, revenue, paidTotal, unpaidTotal, pendingTotal, byPaymentMethod, topItems }` |
+| POST | `/canteen/orders` | T/S | Body `{ items: [{ itemId, qty }], pickupTime?, paymentMethod: cash\|bkash\|nagad, transactionId?, fulfilment: pickup\|delivery, deliveryLocation? }` → order with pickup QR (+ payment QR if unpaid QR method) |
+| GET | `/canteen/orders` | 🔑 | Teacher/student: own. Canteen manager: all. Paginated |
+| PATCH | `/canteen/orders/:id` | Canteen | Body `{ status: Received\|Preparing\|Ready\|Out for delivery\|Delivered\|Completed\|Cancelled }` (+ `warning` if completing unpaid) |
+| POST | `/canteen/orders/:id/payment` | T/S | Submit TrxID: body `{ transactionId }` → `pending_verification` |
+| PATCH | `/canteen/orders/:id/payment` | Canteen | Body `{ action: verify\|reject\|mark_paid, note? }` |
+| POST | `/canteen/orders/:id/rate` | T/S | Body `{ rating: 1–5 }` |
+| GET | `/canteen/sales` | Canteen | Today's `{ totalOrders, revenue, paidTotal, unpaidTotal, pendingTotal, byPaymentMethod, topItems }` |
 
 ```http
 POST /api/canteen/orders
