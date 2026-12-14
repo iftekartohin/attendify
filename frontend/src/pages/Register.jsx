@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 import Alert from '../components/Alert';
 import LanguageToggle from '../components/LanguageToggle';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Register() {
@@ -36,10 +37,10 @@ export default function Register() {
             {t('Attendance, classroom and canteen — all in one place.')}
           </h2>
           <ul className="mt-8 space-y-3 text-teal-50">
-            <li className="flex gap-3"><span>📷</span> {t('Rotating QR attendance — stop proxy easily')}</li>
-            <li className="flex gap-3"><span>🎓</span> {t('Notice, assignment, quiz, marks — in one dashboard')}</li>
-            <li className="flex gap-3"><span>🍽️</span> {t('Campus canteen — Cash on Delivery, bKash/Nagad QR payment')}</li>
-            <li className="flex gap-3"><span>📊</span> {t('Live report, Excel/PDF download, defaulter list')}</li>
+            <li className="auth-feature"><span>📷</span> {t('Rotating QR attendance — stop proxy easily')}</li>
+            <li className="auth-feature"><span>🎓</span> {t('Notice, assignment, quiz, marks — in one dashboard')}</li>
+            <li className="auth-feature"><span>🍽️</span> {t('Campus canteen — Cash on Delivery, bKash/Nagad QR payment')}</li>
+            <li className="auth-feature"><span>📊</span> {t('Live report, Excel/PDF download, defaulter list')}</li>
           </ul>
         </div>
 
@@ -61,7 +62,8 @@ export default function Register() {
             <input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><label className="mb-1 block font-medium">{t('Password')}</label>
             <input className="input" type="password" required minLength={6} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
-          <button className="btn-primary w-full" disabled={busy}>{busy ? t('Creating account...') : t('Register as Student')}</button>
+          <button className="btn-primary w-full" disabled={busy}>{busy ? <><span className="spinner" aria-hidden /> {t('Creating account...')}</> : t('Register as Student')}</button>
+          <GoogleSignInButton onError={setError} />
           <p className="text-center text-sm text-slate-600">{t('Already have an account?')} <Link className="font-semibold text-blue-700" to="/login">{t('Login')}</Link></p>
         </div>
       </form>

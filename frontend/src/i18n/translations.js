@@ -22,6 +22,8 @@ const bn = {
   'Logging in…': 'লগইন হচ্ছে…', 'Login →': 'লগইন →', Login: 'লগইন',
   'New student?': 'নতুন ছাত্র?', 'Register here': 'এখানে রেজিস্টার করুন',
   'Teacher accounts are created by the administrator.': 'শিক্ষকের অ্যাকাউন্ট প্রশাসক তৈরি করেন।',
+  or: 'অথবা',
+  'Google sign-in could not load. Check your internet connection.': 'Google sign-in লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।',
   'Attendance, classroom and canteen — all in one place.': 'উপস্থিতি, ক্লাসরুম আর ক্যান্টিন — সব এক জায়গায়।',
   'Rotating QR attendance — stop proxy easily': 'ঘূর্ণায়মান QR উপস্থিতি — প্রক্সি ঠেকানো সহজ',
   'Notice, assignment, quiz, marks — in one dashboard': 'নোটিশ, অ্যাসাইনমেন্ট, কুইজ, নম্বর — একই ড্যাশবোর্ডে',
@@ -366,6 +368,37 @@ const bn = {
   'Percentage = credited periods / total periods held. Late counts as present.':
     'শতকরা হার = ক্রেডিট পাওয়া পিরিয়ড / মোট অনুষ্ঠিত পিরিয়ড। দেরি উপস্থিত হিসেবে গণনা হয়।',
   '1 period': '১ পিরিয়ড', '2 periods': '২ পিরিয়ড', '3 periods': '৩ পিরিয়ড',
+
+  // Own email/password + Manage Users
+  'Manage Users': 'ব্যবহারকারী ব্যবস্থাপনা',
+  'A teacher or canteen manager first registers with their own email and password, then you promote them here. They keep their own email and password.':
+    'শিক্ষক বা ক্যান্টিন ম্যানেজার প্রথমে নিজের ইমেইল ও পাসওয়ার্ড দিয়ে রেজিস্টার করবেন, তারপর এখান থেকে আপনি তাঁকে পদোন্নতি দেবেন। তাঁর নিজের ইমেইল ও পাসওয়ার্ডই থাকবে।',
+  'Search by name or email...': 'নাম বা ইমেইল দিয়ে খুঁজুন...',
+  'No users found.': 'কোনো ব্যবহারকারী পাওয়া যায়নি।',
+  You: 'আপনি', Role: 'ভূমিকা',
+  'You cannot change your own role.': 'আপনি নিজের ভূমিকা বদলাতে পারবেন না।',
+  'Change {name} from {from} to {to}?': '{name}-কে {from} থেকে {to} করা হবে?',
+  '{name} is now {role}.': '{name} এখন {role}।',
+  'Change email': 'ইমেইল বদলান', 'Change password': 'পাসওয়ার্ড বদলান',
+  'Use your own Gmail here. You will stay logged in.': 'এখানে নিজের Gmail বসান। আপনি লগইন অবস্থাতেই থাকবেন।',
+  'New email': 'নতুন ইমেইল', 'Current password': 'বর্তমান পাসওয়ার্ড',
+  'New password': 'নতুন পাসওয়ার্ড', 'Confirm new password': 'নতুন পাসওয়ার্ড আবার লিখুন',
+  'Set your own password (at least 6 characters).': 'নিজের পাসওয়ার্ড বসান (কমপক্ষে ৬ অক্ষর)।',
+  'Email updated. Use this email (or Google with this Gmail) to log in next time.':
+    'ইমেইল হালনাগাদ হয়েছে। পরের বার এই ইমেইল (বা এই Gmail দিয়ে Google) ব্যবহার করে লগইন করুন।',
+  'Password updated.': 'পাসওয়ার্ড হালনাগাদ হয়েছে।',
+  'New passwords do not match.': 'নতুন পাসওয়ার্ড দুটো মিলছে না।',
+
+  // Course join code
+  'Join code': 'যোগদানের কোড', Copy: 'কপি করুন', 'New code': 'নতুন কোড',
+  'Join code {code} copied. Share it with your students.': 'যোগদানের কোড {code} কপি হয়েছে। ছাত্রদের দিন।',
+  'Could not copy. The join code is {code}.': 'কপি করা যায়নি। যোগদানের কোড হলো {code}।',
+  'Generate a new join code for {code}? The old code will stop working.':
+    '{code}-এর জন্য নতুন যোগদানের কোড বানানো হবে? পুরনো কোড আর কাজ করবে না।',
+  'New join code: {code}. The old code no longer works.': 'নতুন যোগদানের কোড: {code}। পুরনো কোড আর কাজ করবে না।',
+  'Join course with code': 'কোড দিয়ে কোর্সে যোগ দিন', 'Join course': 'কোর্সে যোগ দিন',
+  'Ask your teacher for the 6-character join code of the course.': 'কোর্সের ৬ অক্ষরের যোগদানের কোড শিক্ষকের কাছে চান।',
+  'Joined {code} — {name} by {teacher}.': '{code} — {name} কোর্সে যোগ দিয়েছেন (শিক্ষক: {teacher})।',
 };
 
 export default bn;

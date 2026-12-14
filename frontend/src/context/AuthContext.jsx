@@ -28,13 +28,14 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => saveAuth((await api.post('/auth/login', { email, password })).data);
   const register = async (name, email, password) => saveAuth((await api.post('/auth/register', { name, email, password })).data);
+  const googleLogin = async (idToken) => saveAuth((await api.post('/auth/google', { idToken })).data);
   const logout = () => {
     storage.remove('attendify_token');
     storage.remove('attendify_user');
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, register, logout, setUser: (u) => { storage.set('attendify_user', JSON.stringify(u)); setUser(u); } }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, register, googleLogin, logout, setUser: (u) => { storage.set('attendify_user', JSON.stringify(u)); setUser(u); } }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

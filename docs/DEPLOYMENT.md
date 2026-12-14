@@ -82,6 +82,14 @@ Steps:
 | `PORT` | Render provides it | Do not set manually on Render |
 | `CLIENT_URL` | Optional | Only if the frontend is hosted on a different domain (CORS pin). Not needed for the one-service deploy |
 | `VITE_API_URL` | Build time | Set to `/api` by the root build script; only change for split hosting |
+| `GOOGLE_CLIENT_ID` | Render (secret-ish) | Google OAuth **Web** client ID for "Continue with Google" (backend token check) |
+| `VITE_GOOGLE_CLIENT_ID` | Render (build time) | Same client ID; frontend shows the Google button only when this was set during build |
+
+### Google sign-in setup (optional)
+1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** → type **Web application**.
+2. Authorized JavaScript origins: `https://attendify-0z1y.onrender.com`, `http://localhost:5000`, `http://localhost:5173`.
+3. Set `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` (same value) in Render, then redeploy (the frontend value is baked in at build time).
+4. New Gmail users become **students**; an existing teacher/canteen/student account with that Gmail keeps its role.
 
 ## 5. Demo seed (first startup)
 With `SEED_DEMO=true`, `backend/scripts/seedDemo.js` runs once the database

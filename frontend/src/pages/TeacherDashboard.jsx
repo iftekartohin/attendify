@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../services/api';
 import StatCard from '../components/StatCard';
 import Alert from '../components/Alert';
+import Loading from '../components/Loading';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function TeacherDashboard() {
@@ -25,7 +26,7 @@ export default function TeacherDashboard() {
         <Link to="/teacher/session" className="rounded-xl bg-amber-400 px-5 py-3 font-bold text-teal-950 shadow-lg shadow-amber-500/30 transition hover:bg-amber-300 active:scale-[.98]">{t('📷 Start QR Session')}</Link>
       </div>
       <Alert>{error}</Alert>
-      {!data && !error && <div className="empty-state">{t('⏳ Loading your dashboard…')}</div>}
+      {!data && !error && <Loading label={t('⏳ Loading your dashboard…')} />}
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

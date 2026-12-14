@@ -41,7 +41,9 @@ MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/attendify
 JWT_SECRET=<a long random string you invent>
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
+GOOGLE_CLIENT_ID=          # optional: Google sign-in (see docs/DEPLOYMENT.md)
 ```
+For the Google button locally, also set `VITE_GOOGLE_CLIENT_ID` (same value) in `frontend/.env` before `npm run dev`/build.
 Start it:
 ```bash
 npm run dev                 # nodemon, auto-restart

@@ -21,13 +21,15 @@ import Messages from './pages/Messages';
 import Campus from './pages/Campus';
 import Canteen from './pages/Canteen';
 import Tools from './pages/Tools';
+import ManageUsers from './pages/ManageUsers';
 import { useLanguage } from './context/LanguageContext';
 import { roleHome } from './services/roleHome';
+import Loading from './components/Loading';
 
 function HomeRedirect() {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
-  if (loading) return <div className="p-10 text-center text-blue-700">{t('Loading...')}</div>;
+  if (loading) return <div className="mx-auto max-w-3xl p-6 sm:p-10"><Loading /></div>;
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={roleHome(user.role)} replace />;
 }
@@ -59,6 +61,7 @@ export default function App() {
         <Route path="courses" element={<TeacherCourses />} />
         <Route path="session" element={<TeacherSession />} />
         <Route path="reports" element={<TeacherReports />} />
+        <Route path="users" element={<ManageUsers />} />
         {sharedRoutes}
       </Route>
 

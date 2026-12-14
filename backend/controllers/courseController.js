@@ -4,6 +4,7 @@ const AttendanceSession = require('../models/AttendanceSession');
 const Attendance = require('../models/Attendance');
 const { parsePagination } = require('../utils/pagination');
 const { validateSchedulePattern, expectedPeriodsPerWeek } = require('../utils/period');
+const { generateUniqueJoinCode, ensureJoinCode } = require('../utils/joinCode');
 
 // creditHours: default 3 (3 periods/week). Returns { value } or { error }.
 const parseCreditHours = (input) => {
@@ -22,6 +23,13 @@ const withPeriodInfo = (course) => ({
   schedulePattern: course.schedulePattern || [],
   expectedPeriodsPerWeek: expectedPeriodsPerWeek(course),
 });
+
+// Students must never receive the join code in course lists/details —
+// otherwise anyone could read it without the teacher sharing it.
+const withoutJoinCode = (course) => {
+  const { joinCode, ...rest } = course;
+  return rest;
+};
 
 const findOwnCourse = (id, teacherId) => Course.findOne({ _id: id, teacherId });
 
@@ -46,6 +54,7 @@ const createCourse = async (req, res, next) => {
       teacherId: req.user._id,
       creditHours: credit.value === undefined ? 3 : credit.value,
       schedulePattern: schedule.pattern || [],
+      joinCode: await generateUniqueJoinCode(Course),
     });
     return res.status(201).json({ course: withPeriodInfo(course.toObject()) });
   } catch (error) { next(error); }
@@ -59,7 +68,9 @@ const getCourses = async (req, res, next) => {
     if (req.user.role === 'teacher') {
       const filter = { teacherId: req.user._id };
       const total = await Course.countDocuments(filter);
-      const courses = await pg.apply(Course.find(filter).sort({ createdAt: -1 })).lean();
+      const docs = await pg.apply(Course.find(filter).sort({ createdAt: -1 }));
+      await Promise.all(docs.map((d) => ensureJoinCode(Course, d))); // backfill old courses
+      const courses = docs.map((d) => d.toObject());
       const withCounts = await Promise.all(courses.map(async (c) => ({
         ...withPeriodInfo(c),
         enrolledCount: await Enrollment.countDocuments({ courseId: c._id }),
@@ -71,7 +82,7 @@ const getCourses = async (req, res, next) => {
     const courses = await pg.apply(Course.find().populate('teacherId', 'name email').sort({ createdAt: -1 })).lean();
     const enrollments = await Enrollment.find({ studentId: req.user._id }).select('courseId').lean();
     const enrolledIds = new Set(enrollments.map((e) => String(e.courseId)));
-    const shaped = courses.map((c) => ({ ...withPeriodInfo(c), enrolled: enrolledIds.has(String(c._id)) }));
+    const shaped = courses.map((c) => ({ ...withoutJoinCode(withPeriodInfo(c)), enrolled: enrolledIds.has(String(c._id)) }));
     return res.json({ courses: shaped, pagination: pg.meta(total, shaped.length) });
   } catch (error) { next(error); }
 };
@@ -83,7 +94,21 @@ const getCourse = async (req, res, next) => {
       ? await findOwnCourse(req.params.id, req.user._id)
       : await Course.findById(req.params.id).populate('teacherId', 'name email');
     if (!course) return res.status(404).json({ message: 'Course not found or you do not have access to it.' });
-    return res.json({ course: withPeriodInfo(course.toObject()) });
+    if (req.user.role === 'teacher') await ensureJoinCode(Course, course);
+    const shaped = withPeriodInfo(course.toObject());
+    return res.json({ course: req.user.role === 'teacher' ? shaped : withoutJoinCode(shaped) });
+  } catch (error) { next(error); }
+};
+
+// POST /api/courses/:id/join-code/regenerate (teacher, own only)
+// Old code stops working immediately.
+const regenerateJoinCode = async (req, res, next) => {
+  try {
+    const course = await findOwnCourse(req.params.id, req.user._id);
+    if (!course) return res.status(404).json({ message: 'Course not found or you do not have access to it.' });
+    course.joinCode = await generateUniqueJoinCode(Course);
+    await course.save();
+    return res.json({ message: 'New join code generated. The old code no longer works.', joinCode: course.joinCode, course: withPeriodInfo(course.toObject()) });
   } catch (error) { next(error); }
 };
 
@@ -110,6 +135,7 @@ const updateCourse = async (req, res, next) => {
     if (courseCode) course.courseCode = courseCode.trim();
     if (credit.value !== undefined) course.creditHours = credit.value;
     if (schedule.pattern !== undefined) course.schedulePattern = schedule.pattern;
+    await ensureJoinCode(Course, course);
     await course.save();
     return res.json({ course: withPeriodInfo(course.toObject()) });
   } catch (error) { next(error); }
@@ -144,4 +170,4 @@ const getEnrolledStudents = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-module.exports = { createCourse, getCourses, getCourse, updateCourse, deleteCourse, getEnrolledStudents, findOwnCourse, withPeriodInfo };
+module.exports = { createCourse, getCourses, getCourse, updateCourse, deleteCourse, getEnrolledStudents, regenerateJoinCode, findOwnCourse, withPeriodInfo, withoutJoinCode };

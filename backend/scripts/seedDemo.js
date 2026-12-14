@@ -7,6 +7,7 @@ const User = require('../models/User');
 const Course = require('../models/Course');
 const Enrollment = require('../models/Enrollment');
 const { MenuItem, Book, CanteenSettings } = require('../models/Extras');
+const { generateUniqueJoinCode, ensureJoinCode } = require('../utils/joinCode');
 
 async function ensureUser(name, email, password, role) {
   let user = await User.findOne({ email });
@@ -42,12 +43,14 @@ async function seedDemo() {
     if (!course) {
       course = await Course.create({
         courseName, courseCode, teacherId: teacher._id, creditHours: 3, schedulePattern,
+        joinCode: await generateUniqueJoinCode(Course),
       });
     } else if (!course.schedulePattern || course.schedulePattern.length === 0) {
       course.creditHours = 3;
       course.schedulePattern = schedulePattern;
       await course.save();
     }
+    await ensureJoinCode(Course, course); // backfill join code on old demo courses
     await Enrollment.updateOne(
       { courseId: course._id, studentId: student._id },
       { $setOnInsert: { courseId: course._id, studentId: student._id } },

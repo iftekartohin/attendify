@@ -223,7 +223,7 @@ export default function Canteen() {
         {items.map((i) => (
           <div key={i._id} className={`card space-y-2 transition duration-200 hover:-translate-y-1 ${i.soldOut ? 'opacity-60' : ''}`}>
             <div className="flex items-start justify-between">
-              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-teal-50 to-amber-50 text-4xl shadow-inner">{i.emoji || '🍽️'}</div>
+              <div className="menu-emoji">{i.emoji || '🍽️'}</div>
               <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-800">৳{i.price}</span>
             </div>
             <h4 className="text-lg font-bold">{i.name}</h4>

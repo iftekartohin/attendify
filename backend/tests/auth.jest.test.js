@@ -1,6 +1,7 @@
 const {
   api, auth, connectTestDb, disconnectTestDb, seedBasics, createUser,
 } = require('./helpers/testDb');
+const googleAuth = require('../utils/googleAuth');
 
 let seed;
 beforeAll(async () => { await connectTestDb(); seed = await seedBasics(); });
@@ -105,5 +106,47 @@ describe('auth: login / me / profile / id-card', () => {
     expect(health.status).toBe(200);
     expect(health.body.status).toBe('ok');
     expect((await api.get('/api/no-such-route').set(auth(seed.student.token))).status).toBe(404);
+  });
+});
+
+describe('auth: Google sign-in', () => {
+  const profiles = {
+    'new-google-token': { googleId: 'g-1', email: 'gmail.new@test.com', name: 'Gmail New' },
+    'teacher-google-token': { googleId: 'g-2', email: 'teacher@test.com', name: 'Teacher One' },
+  };
+  beforeAll(() => {
+    process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+    googleAuth._setVerifierForTests(async (token) => {
+      if (!profiles[token]) throw new Error('invalid_token');
+      return profiles[token];
+    });
+  });
+  afterAll(() => { googleAuth._setVerifierForTests(null); delete process.env.GOOGLE_CLIENT_ID; });
+
+  test('new Gmail becomes a student account', async () => {
+    const res = await api.post('/api/auth/google').send({ idToken: 'new-google-token' });
+    expect(res.status).toBe(200);
+    expect(res.body.token).toBeTruthy();
+    expect(res.body.user.role).toBe('student');
+    expect(res.body.user.email).toBe('gmail.new@test.com');
+    expect(res.body.user.name).toBe('Gmail New');
+  });
+
+  test('existing teacher Gmail keeps teacher role', async () => {
+    const res = await api.post('/api/auth/google').send({ idToken: 'teacher-google-token' });
+    expect(res.status).toBe(200);
+    expect(res.body.user.role).toBe('teacher');
+  });
+
+  test('invalid token is 401, missing token 400', async () => {
+    expect((await api.post('/api/auth/google').send({ idToken: 'bogus' })).status).toBe(401);
+    expect((await api.post('/api/auth/google').send({})).status).toBe(400);
+  });
+
+  test('unconfigured Google sign-in is 503', async () => {
+    delete process.env.GOOGLE_CLIENT_ID;
+    const res = await api.post('/api/auth/google').send({ idToken: 'new-google-token' });
+    expect(res.status).toBe(503);
+    process.env.GOOGLE_CLIENT_ID = 'test-client-id';
   });
 });

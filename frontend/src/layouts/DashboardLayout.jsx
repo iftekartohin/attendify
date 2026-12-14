@@ -16,6 +16,7 @@ const teacherLinks = [
   ['/teacher/messages', '💬', 'Messages'],
   ['/teacher/campus', '🏫', 'Campus'],
   ['/teacher/canteen', '🍽️', 'Canteen'],
+  ['/teacher/users', '👥', 'Manage Users'],
   ['/teacher/profile', '👤', 'Profile'],
 ];
 const canteenLinks = [

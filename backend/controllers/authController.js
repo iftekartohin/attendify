@@ -1,7 +1,9 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const QRCode = require('qrcode');
 const User = require('../models/User');
 const { generateJwt } = require('../utils/token');
+const { verifyGoogleIdToken } = require('../utils/googleAuth');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -42,6 +44,44 @@ const login = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// POST /api/auth/google  (Continue with Google)
+// Existing account with that verified Gmail logs into its existing role
+// (teacher/student/canteen). A brand-new Gmail becomes a STUDENT only —
+// Google sign-in can never create a teacher or canteen manager.
+const googleLogin = async (req, res, next) => {
+  try {
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      return res.status(503).json({ message: 'Google sign-in is not configured yet.' });
+    }
+    const { idToken } = req.body || {};
+    if (!isNonEmptyString(idToken)) {
+      return res.status(400).json({ message: 'Google credential is required.' });
+    }
+    let profile;
+    try {
+      profile = await verifyGoogleIdToken(idToken);
+    } catch {
+      return res.status(401).json({ message: 'Google sign-in failed. Please try again.' });
+    }
+    let user = await User.findOne({ email: profile.email });
+    if (!user) {
+      const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+      user = await User.create({
+        name: (profile.name || profile.email.split('@')[0]).slice(0, 100),
+        email: profile.email,
+        passwordHash,
+        role: 'student',
+        googleId: profile.googleId,
+      });
+    } else if (!user.googleId) {
+      user.googleId = profile.googleId;
+      await user.save();
+    }
+    if (user.status !== 'active') return res.status(403).json({ message: 'This account is inactive.' });
+    return res.json({ token: generateJwt(user), user: user.toSafeObject() });
+  } catch (error) { next(error); }
+};
+
 // GET /api/auth/me
 const getMe = (req, res) => res.json({ user: req.user.toSafeObject() });
 
@@ -68,6 +108,59 @@ const updateProfile = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// Load the logged-in user including the password hash (select:false field).
+const loadSelfWithPassword = (req) => User.findById(req.user._id).select('+passwordHash');
+
+// PUT /api/auth/email - change own email (current password required).
+// Lets a teacher/canteen manager switch from a demo email to their own
+// Gmail; Google sign-in then matches the new email. Token stays valid
+// (it carries the user id), a fresh token is returned anyway.
+const changeEmail = async (req, res, next) => {
+  try {
+    const { currentPassword } = req.body || {};
+    const newEmail = String((req.body || {}).newEmail || (req.body || {}).email || '').trim().toLowerCase();
+    if (!isNonEmptyString(currentPassword)) {
+      return res.status(400).json({ message: 'Current password is required.' });
+    }
+    if (!EMAIL_RE.test(newEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+    const user = await loadSelfWithPassword(req);
+    if (!user || !(await user.comparePassword(String(currentPassword)))) {
+      return res.status(401).json({ message: 'Current password is incorrect.' });
+    }
+    if (newEmail === user.email) {
+      return res.status(400).json({ message: 'This is already your email address.' });
+    }
+    const exists = await User.findOne({ email: newEmail, _id: { $ne: user._id } });
+    if (exists) return res.status(409).json({ message: 'An account with this email already exists.' });
+    user.email = newEmail;
+    user.googleId = ''; // re-link on next Google sign-in with the new Gmail
+    await user.save();
+    return res.json({ message: 'Email updated.', token: generateJwt(user), user: user.toSafeObject() });
+  } catch (error) { next(error); }
+};
+
+// PUT /api/auth/password - change own password (current password required)
+const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!isNonEmptyString(currentPassword) || !isNonEmptyString(newPassword)) {
+      return res.status(400).json({ message: 'Current password and new password are required.' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    }
+    const user = await loadSelfWithPassword(req);
+    if (!user || !(await user.comparePassword(String(currentPassword)))) {
+      return res.status(401).json({ message: 'Current password is incorrect.' });
+    }
+    user.passwordHash = await bcrypt.hash(String(newPassword), 10);
+    await user.save();
+    return res.json({ message: 'Password updated.', token: generateJwt(user), user: user.toSafeObject() });
+  } catch (error) { next(error); }
+};
+
 // GET /api/auth/id-card - digital ID card data + QR code
 const idCard = async (req, res, next) => {
   try {
@@ -80,5 +173,5 @@ const idCard = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-module.exports = { registerStudent, login, getMe, updateProfile, idCard };
+module.exports = { registerStudent, login, googleLogin, getMe, updateProfile, changeEmail, changePassword, idCard };
 

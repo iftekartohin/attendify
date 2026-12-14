@@ -3,6 +3,7 @@ import api, { getErrorMessage } from '../services/api';
 import Alert from '../components/Alert';
 import { useLanguage } from '../context/LanguageContext';
 import Pagination from '../components/Pagination';
+import Loading from '../components/Loading';
 
 const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 // Default 3-credit pattern: 2 periods one day + 1 period another day.
@@ -54,6 +55,23 @@ export default function TeacherCourses() {
     catch (err) { setError(getErrorMessage(err)); }
   };
 
+  const copyJoinCode = async (course) => {
+    try {
+      await navigator.clipboard.writeText(course.joinCode || '');
+      setMessage(t('Join code {code} copied. Share it with your students.', { code: course.joinCode }));
+    } catch { setError(t('Could not copy. The join code is {code}.', { code: course.joinCode })); }
+  };
+
+  const regenerateJoinCode = async (course) => {
+    if (!window.confirm(t('Generate a new join code for {code}? The old code will stop working.', { code: course.courseCode }))) return;
+    setError(''); setMessage('');
+    try {
+      const { data } = await api.post(`/courses/${course._id}/join-code/regenerate`);
+      setCourses((list) => list.map((c) => (c._id === course._id ? { ...c, joinCode: data.joinCode } : c)));
+      setMessage(t('New join code: {code}. The old code no longer works.', { code: data.joinCode }));
+    } catch (err) { setError(getErrorMessage(err)); }
+  };
+
   const viewStudents = async (course) => {
     try { setStudents({ course, list: (await api.get(`/courses/${course._id}/students`)).data.students }); }
     catch (err) { setError(getErrorMessage(err)); }
@@ -99,15 +117,22 @@ export default function TeacherCourses() {
       </form>
 
       <div className="card overflow-x-auto">
-        {loading ? <p className="text-blue-700">{t('Loading...')}</p> : courses.length === 0
-          ? <p className="text-slate-500">{t('No courses yet.')}</p>
-          : <table className="w-full min-w-[720px] text-left text-sm">
-              <thead><tr className="border-b text-slate-500"><th className="py-2">{t('Course')}</th><th>{t('Code')}</th><th>{t('Credit hours')}</th><th>{t('Weekly class pattern')}</th><th>{t('Students')}</th><th>{t('Sessions')}</th><th>{t('Actions')}</th></tr></thead>
+        {loading ? <Loading /> : courses.length === 0
+          ? <div className="empty-state">📚 {t('No courses yet.')}</div>
+          : <table className="w-full min-w-[860px] text-left text-sm">
+              <thead><tr className="border-b text-slate-500"><th className="py-2">{t('Course')}</th><th>{t('Code')}</th><th>{t('Credit hours')}</th><th>{t('Weekly class pattern')}</th><th>{t('Join code')}</th><th>{t('Students')}</th><th>{t('Sessions')}</th><th>{t('Actions')}</th></tr></thead>
               <tbody>{courses.map((c) => (
                 <tr key={c._id} className="border-b last:border-0">
                   <td className="py-3 font-medium">{c.courseName}</td><td>{c.courseCode}</td>
                   <td>{c.creditHours || 3}</td>
                   <td className="text-slate-600">{(c.schedulePattern || []).map((e) => t('{day}: {count} period(s)', { day: t(e.day), count: e.periods })).join(' · ') || t('{count} periods/week', { count: c.expectedPeriodsPerWeek || c.creditHours || 3 })}</td>
+                  <td>
+                    <span className="font-mono font-bold tracking-widest text-teal-700">{c.joinCode || '—'}</span>
+                    <span className="mt-1 flex gap-1">
+                      <button type="button" className="btn-outline px-2 py-1 text-xs" onClick={() => copyJoinCode(c)}>{t('Copy')}</button>
+                      <button type="button" className="btn-outline px-2 py-1 text-xs" onClick={() => regenerateJoinCode(c)}>{t('New code')}</button>
+                    </span>
+                  </td>
                   <td>{c.enrolledCount}</td><td>{c.sessionCount}</td>
                   <td><div className="flex flex-wrap gap-2 py-2">
                     <button className="btn-outline px-3 py-1.5 text-sm" onClick={() => viewStudents(c)}>{t('Students')}</button>

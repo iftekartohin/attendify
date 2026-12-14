@@ -4,6 +4,7 @@ const AttendanceSession = require('../models/AttendanceSession');
 const Attendance = require('../models/Attendance');
 const { findOwnCourse, withPeriodInfo } = require('./courseController');
 const { expectedPeriodsPerWeek } = require('../utils/period');
+const { buildAttendancePdf } = require('../utils/attendancePdf');
 
 // Weighted period attendance: a session's periodCount is its weight
 // (2-period day = 2). Percentage = credited periods / total period
@@ -211,67 +212,28 @@ const exportCsv = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-// Minimal hand-built PDF (no extra dependency): one text page per ~42 rows.
-const buildPdf = (title, lines) => {
-  const esc = (t) => String(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-  const pages = [];
-  for (let i = 0; i < lines.length; i += 42) pages.push(lines.slice(i, i + 42));
-  if (!pages.length) pages.push([]);
-  const objects = [];
-  const add = (body) => { objects.push(body); return objects.length; };
-  const fontId = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
-  const pageIds = [];
-  pages.forEach((pageLines, pi) => {
-    const text = [
-      'BT /F1 16 Tf 50 790 Td', `(${esc(title)}) Tj`, 'ET',
-      'BT /F1 10 Tf 50 760 Td 14 TL',
-      ...pageLines.map((l) => `(${esc(l)}) Tj T*`),
-      'ET',
-      `BT /F1 9 Tf 50 30 Td (Attendify - page ${pi + 1} of ${pages.length}) Tj ET`,
-    ].join('\n');
-    const contentId = add(`<< /Length ${Buffer.byteLength(text)} >>\nstream\n${text}\nendstream`);
-    pageIds.push(add(`<< /Type /Page /Parent PAGES_ID /MediaBox [0 0 595 842] /Contents ${contentId} 0 R /Resources << /Font << /F1 ${fontId} 0 R >> >> >>`));
-  });
-  const pagesId = add(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
-  const catalogId = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-  let pdf = '%PDF-1.4\n';
-  const offsets = [0];
-  objects.forEach((body, i) => {
-    offsets.push(Buffer.byteLength(pdf));
-    pdf += `${i + 1} 0 obj\n${body.replace('PAGES_ID', `${pagesId} 0 R`)}\nendobj\n`;
-  });
-  const xrefAt = Buffer.byteLength(pdf);
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let i = 1; i <= objects.length; i += 1) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefAt}\n%%EOF`;
-  return Buffer.from(pdf, 'binary');
-};
-
 // GET /api/reports/teacher/course/:courseId/export.pdf
+// Beautiful structured PDF: header, summary cards, shaded table,
+// defaulter highlighting, page numbers (see utils/attendancePdf).
 const exportPdf = async (req, res, next) => {
   try {
     const course = await findOwnCourse(req.params.courseId, req.user._id);
     if (!course) return res.status(404).json({ message: 'Course not found or you do not have access to it.' });
-    const { totalClasses, totalPeriods, students } = await courseRows(course);
-    const lines = [
-      `Course: ${course.courseCode} - ${course.courseName}    Class days: ${totalClasses}    Total periods: ${totalPeriods}    Date: ${new Date().toLocaleDateString()}`,
-      'One scan credits the full periods of that day (2-period day = 2). Late counts as present.',
-      '',
-      'Name                      Date        Periods  Status   Credited  Present/Total  Percentage',
-      '--------------------------------------------------------------------------------------',
-      ...students.flatMap((s) => (s.periods.length ? s.periods : [null]).map((per) => [
-        String(s.student?.name || '').padEnd(25).slice(0, 25),
-        String(per ? per.date : '-').padEnd(11),
-        String(per ? per.periods : '-').padEnd(8),
-        String(per ? per.status : '-').padEnd(8),
-        String(per ? per.credited : '-').padEnd(9),
-        `${s.presentPeriods}/${totalPeriods}`.padEnd(14),
-        `${s.percentage}%`,
-      ].join(' '))),
-    ];
+    const { sessions, totalClasses, totalPeriods, students } = await courseRows(course);
+    const dates = sessions.map((x) => x.dateKey || new Date(x.startTime).toISOString().slice(0, 10));
+    const dateRange = dates.length ? `${dates[0]} to ${dates[dates.length - 1]}` : '';
+    const pdf = buildAttendancePdf({
+      course,
+      teacherName: req.user.name,
+      totalClasses,
+      totalPeriods,
+      students,
+      dateRange,
+      generatedAt: new Date().toISOString().slice(0, 10),
+    });
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${course.courseCode}-attendance.pdf"`);
-    return res.send(buildPdf(`Attendance Report - ${course.courseCode}`, lines));
+    return res.send(pdf);
   } catch (error) { next(error); }
 };
 

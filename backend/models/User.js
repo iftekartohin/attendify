@@ -22,6 +22,8 @@ const userSchema = new mongoose.Schema(
     photo: { type: String, default: '' }, // small data-URL image
     // Anti-proxy: first device used to mark attendance binds the account.
     deviceId: { type: String, default: null },
+    // Google sign-in subject id (empty for password-only accounts).
+    googleId: { type: String, default: '' },
   },
   { timestamps: { createdAt: true, updatedAt: true } }
 );

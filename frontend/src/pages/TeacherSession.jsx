@@ -157,11 +157,12 @@ export default function TeacherSession() {
           <div className="card text-center">
             <h3 className="text-xl font-bold">{t('Scan this QR code to mark attendance')}</h3>
             <p className="mt-1 font-semibold text-blue-800">{t('Periods today')}: {active.session.periodCount || 1} · {t('counts as {count} attendances', { count: active.session.periodCount || 1 })}</p>
-            <img src={active.qrCode} alt={t('Attendance QR code')} className="mx-auto my-4 h-72 w-72" />
+            <img src={active.qrCode} alt={t('Attendance QR code')} className="mx-auto my-4 h-72 w-72 rounded-3xl ring-4 ring-teal-100" />
             <p className={`text-lg font-bold ${secondsLeft === 0 ? 'text-red-600' : 'text-blue-800'}`}>
               {secondsLeft === 0 ? t('QR code expired') : t('Expires in {time}', { time: `${mm}:${ss}` })}
             </p>
-            <p className="text-sm text-slate-500">{t('🔄 QR rotates in {seconds}s', { seconds: rotateIn })}{active.session.locationCheck ? t('· 📍 location check on ({radius}m)', { radius: active.session.radiusMeters }) : ''}</p>
+            <div className="countdown-bar" aria-hidden><div style={{ width: `${Math.max(0, Math.min(100, (rotateIn / 15) * 100))}%` }} /></div>
+            <p className="mt-2 text-sm text-slate-500">{t('🔄 QR rotates in {seconds}s', { seconds: rotateIn })}{active.session.locationCheck ? t('· 📍 location check on ({radius}m)', { radius: active.session.radiusMeters }) : ''}</p>
             <p className="mx-auto mt-2 max-w-xl break-all text-xs text-slate-400">{t('Manual fallback code:')} {active.token}</p>
             <button onClick={stop} className="btn-danger mt-4 px-5 py-2.5 text-base">{t('Stop Session')}</button>
           </div>

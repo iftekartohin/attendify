@@ -23,8 +23,16 @@ app.use(express.json({ limit: '2mb' })); // room for a small profile photo (data
 app.use('/api', sanitizeInput);
 app.use('/api', generalLimiter);
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok', app: 'Attendify API' }));
+// Health check: used by Render and by humans verifying the deploy.
+app.get('/api/health', (req, res) => res.json({
+  status: 'ok',
+  app: 'Attendify API',
+  version: process.env.npm_package_version || '1.0.0',
+  time: new Date().toISOString(),
+  uptimeSeconds: Math.round(process.uptime()),
+}));
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/users', require('./routes/userRoutes')); // teacher-only Manage Users
 app.use('/api/courses', require('./routes/courseRoutes'));
 app.use('/api/enrollments', require('./routes/enrollmentRoutes'));
 app.use('/api/sessions', require('./routes/sessionRoutes'));

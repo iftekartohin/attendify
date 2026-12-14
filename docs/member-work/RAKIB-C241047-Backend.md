@@ -99,5 +99,5 @@ Department of CSE, IIUC · Attendify (Smart Campus Platform)
 
 ## Update (2026-12-14, live site)
 - Separate `canteen` role with canteen-only API access; manager created by `backend/scripts/createCanteenManager.js` (teacher stays separate).
-- Delivery charge default ৳20 (pickup free), optional menu stock with auto Sold Out, new-order notification to canteen manager + teacher.
+- Delivery charge default ৳20 (pickup free), optional menu stock with auto Sold Out, new-order notification only to the canteen manager (teacher and student order and pay as customers; canteen management is canteen-manager only).
 - Live: https://attendify-0z1y.onrender.com · Code: https://github.com/iftekartohin/attendify

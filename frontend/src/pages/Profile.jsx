@@ -3,6 +3,7 @@ import api, { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Alert from '../components/Alert';
 import { useLanguage } from '../context/LanguageContext';
+import storage from '../services/storage';
 
 export default function Profile() {
   const { t } = useLanguage();
@@ -11,6 +12,8 @@ export default function Profile() {
   const [qrCode, setQrCode] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [emailForm, setEmailForm] = useState({ newEmail: '', currentPassword: '' });
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   useEffect(() => {
@@ -48,6 +51,35 @@ export default function Profile() {
       const { data } = await api.put('/auth/profile', form);
       setUser(data.user);
       setMessage(t('Profile updated.'));
+    } catch (err) { setError(getErrorMessage(err)); }
+  };
+
+  // Own email / own password: current password required, stays logged in.
+  const saveEmail = async (e) => {
+    e.preventDefault(); setError(''); setMessage('');
+    try {
+      const { data } = await api.put('/auth/email', emailForm);
+      if (data.token) storage.set('attendify_token', data.token);
+      setUser(data.user);
+      setEmailForm({ newEmail: '', currentPassword: '' });
+      setMessage(t('Email updated. Use this email (or Google with this Gmail) to log in next time.'));
+    } catch (err) { setError(getErrorMessage(err)); }
+  };
+
+  const savePassword = async (e) => {
+    e.preventDefault(); setError(''); setMessage('');
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setError(t('New passwords do not match.'));
+      return;
+    }
+    try {
+      const { data } = await api.put('/auth/password', {
+        currentPassword: pwForm.currentPassword, newPassword: pwForm.newPassword,
+      });
+      if (data.token) storage.set('attendify_token', data.token);
+      setUser(data.user);
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setMessage(t('Password updated.'));
     } catch (err) { setError(getErrorMessage(err)); }
   };
 
@@ -109,6 +141,40 @@ export default function Profile() {
           </div>
           <p className="mt-3 text-center text-sm text-slate-500">{t('Show this QR code as your digital student ID.')}</p>
         </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <form className="card space-y-3" onSubmit={saveEmail}>
+          <h3 className="text-lg font-bold">{t('Change email')}</h3>
+          <p className="text-sm text-slate-500">{t('Use your own Gmail here. You will stay logged in.')}</p>
+          <label className="block text-sm font-medium">{t('New email')}
+            <input type="email" className="input mt-1" placeholder="you@gmail.com" value={emailForm.newEmail}
+              onChange={(e) => setEmailForm({ ...emailForm, newEmail: e.target.value })} required />
+          </label>
+          <label className="block text-sm font-medium">{t('Current password')}
+            <input type="password" className="input mt-1" value={emailForm.currentPassword}
+              onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })} required />
+          </label>
+          <button className="btn-primary">{t('Change email')}</button>
+        </form>
+
+        <form className="card space-y-3" onSubmit={savePassword}>
+          <h3 className="text-lg font-bold">{t('Change password')}</h3>
+          <p className="text-sm text-slate-500">{t('Set your own password (at least 6 characters).')}</p>
+          <label className="block text-sm font-medium">{t('Current password')}
+            <input type="password" className="input mt-1" value={pwForm.currentPassword}
+              onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} required />
+          </label>
+          <label className="block text-sm font-medium">{t('New password')}
+            <input type="password" className="input mt-1" minLength={6} value={pwForm.newPassword}
+              onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} required />
+          </label>
+          <label className="block text-sm font-medium">{t('Confirm new password')}
+            <input type="password" className="input mt-1" minLength={6} value={pwForm.confirmPassword}
+              onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} required />
+          </label>
+          <button className="btn-primary">{t('Change password')}</button>
+        </form>
       </div>
     </div>
   );

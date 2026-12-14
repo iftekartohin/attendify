@@ -17,3 +17,7 @@ services:
         value: 7d
       - key: SEED_DEMO
         value: "true"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false

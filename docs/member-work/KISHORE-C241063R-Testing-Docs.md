@@ -15,7 +15,7 @@ Department of CSE, IIUC · Attendify (Smart Campus Platform)
 
 | Work | What it contains | Files |
 |---|---|---|
-| API tests | 89 tests in 7 suites: auth, courses, attendance, periods, classroom, campus/canteen, security/pagination | `backend/tests/*.jest.test.js` |
+| API tests | 90 tests in 7 suites: auth, courses, attendance, periods, classroom, campus/canteen, security/pagination | `backend/tests/*.jest.test.js` |
 | Test setup | Jest config, test environment, global setup, helpers | `backend/jest.config.js`, `backend/tests/setupEnv.js`, `globalSetup.js`, `helpers/` |
 | Smoke test | 104-check end-to-end API flow incl. weighted period cases | `backend/tests/smoke.test.js` |
 | Coverage report | Lines **97.22%**, statements 94.49%, functions 97.45%, branches 80.90% (requirement: minimum 70%) | `docs/TEST_COVERAGE_REPORT.md` |
@@ -39,7 +39,7 @@ Department of CSE, IIUC · Attendify (Smart Campus Platform)
 
 ## What I will show sir (~4 minutes)
 
-1. Run `cd backend && npm test` → **89/89 tests pass** on screen.
+1. Run `cd backend && npm test` → **90/90 tests pass** on screen.
 2. Coverage report → 97.22% lines, above the 70% minimum (80%+ preferred).
 3. One period test explained: 2-period session, one scan, credited 2;
    week 2 + 1, percentage 66.7% / 33.3% cases.
@@ -93,5 +93,5 @@ Department of CSE, IIUC · Attendify (Smart Campus Platform)
   Sprint 3 coverage report + presentation + deployment verification.
 
 ## Update (2026-12-14, live site)
-- Test suite now **89/89 pass** (added canteen-role authorization + new-order notification, and stock decrement / auto Sold Out / unlimited tests); line coverage 97.17%.
+- Test suite now **90/90 pass** (added canteen-role authorization + new-order notification only to the canteen manager, and stock decrement / auto Sold Out / unlimited tests); line coverage was 97.17% in the previous 89-test run.
 - Live: https://attendify-0z1y.onrender.com · Code: https://github.com/iftekartohin/attendify

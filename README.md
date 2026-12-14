@@ -38,6 +38,17 @@ Separate code packages per member: `attendify-tohin-frontend.zip`,
   (`frontend/src/i18n/translations.js`); user-entered content (course names,
   notices, menu items) stays as entered.
 - Student registration/login; teacher login (teachers can **not** self-register)
+- **Continue with Google** (optional, needs `GOOGLE_CLIENT_ID` + `VITE_GOOGLE_CLIENT_ID`): new Gmail = student account; existing teacher/canteen/student Gmail keeps its role. See `docs/DEPLOYMENT.md`.
+- **Own email / own password** — any user can change their email and password
+  from Profile (current password required, stays logged in). A real teacher /
+  canteen manager registers with their own Gmail + own password (starts as
+  student), then a teacher promotes them in **Manage Users** (teacher-only;
+  search + role change, cannot change own role). Many students and many
+  teachers are supported; roles stay separate.
+- **Course join code** — every course has a 6-character join code (teacher
+  sees it in My Courses with Copy / New code; regenerating kills the old
+  code). Students join from Courses → "Join course with code". The code is
+  never shown in student course lists.
 - JWT authentication, bcrypt password hashing, role-based protected routes, logout
 - Teacher: dashboard, course create/edit/delete (own courses only), enrolled
   students, start/stop QR session with expiry, session list, course-wise and
@@ -202,7 +213,13 @@ npm run dev              # http://localhost:5173
 |---|---|---|
 | POST | `/api/auth/register` | student (role forced) |
 | POST | `/api/auth/login` | teacher + student |
+| POST | `/api/auth/google` | Google ID token → login (new Gmail = student) |
 | GET | `/api/auth/me` | logged-in user |
+| PUT | `/api/auth/email`, `/api/auth/password` | own account (current password required) |
+| GET | `/api/users?search=&page=&limit=` | teacher (Manage Users) |
+| PATCH | `/api/users/:id/role` | teacher (not own role) |
+| POST | `/api/courses/:id/join-code/regenerate` | teacher, own only |
+| POST | `/api/enrollments/join` `{code}` | student (rate-limited) |
 | GET/POST | `/api/courses` | teacher: own / student: all; POST teacher only |
 | GET/PUT/DELETE | `/api/courses/:id` | PUT/DELETE teacher, own only |
 | GET | `/api/courses/:id/students` | teacher, own only |
