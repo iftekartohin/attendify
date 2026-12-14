@@ -90,6 +90,9 @@ describe('QR sessions + marking attendance', () => {
     expect(live.status).toBe(200);
     expect(live.body.presentCount).toBe(1);
     expect(live.body.enrolledCount).toBe(1);
+    expect(live.body.present[0].student).toMatchObject({
+      studentId: 'C241073', name: 'Student One', email: 's1@test.com',
+    });
 
     const stopped = await api.patch(`/api/sessions/${body.session.id}/stop`)
       .set(auth(seed.teacher.token));
@@ -195,6 +198,15 @@ describe('reports + exports', () => {
     expect(report.status).toBe(200);
     expect(report.body.students).toHaveLength(1);
     expect(report.body.students[0].percentage).toBeGreaterThan(0);
+    expect(report.body.students[0].student).toMatchObject({
+      studentId: 'C241073', name: 'Student One', email: 's1@test.com',
+    });
+    const enrolled = await api.get(`/api/courses/${courseId}/students`)
+      .set(auth(seed.teacher.token));
+    expect(enrolled.status).toBe(200);
+    expect(enrolled.body.students[0].student).toMatchObject({
+      studentId: 'C241073', name: 'Student One', email: 's1@test.com',
+    });
     expect((await api.get(`/api/reports/teacher/course/${courseId}`)
       .set(auth(seed.otherTeacher.token))).status).toBe(404);
 
@@ -217,8 +229,8 @@ describe('reports + exports', () => {
       .set(auth(seed.teacher.token));
     expect(csv.status).toBe(200);
     expect(csv.headers['content-type']).toMatch(/text\/csv/);
-    expect(csv.text).toContain('Student Name');
-    expect(csv.text).toContain('Student One');
+    expect(csv.text).toContain('"Student ID","Student Name","Email"');
+    expect(csv.text).toContain('"C241073","Student One","s1@test.com"');
 
     const pdf = await api.get(`/api/reports/teacher/course/${courseId}/export.pdf`)
       .set(auth(seed.teacher.token))
@@ -231,6 +243,12 @@ describe('reports + exports', () => {
     expect(pdf.status).toBe(200);
     expect(pdf.headers['content-type']).toMatch(/application\/pdf/);
     expect(pdf.body.toString('latin1').startsWith('%PDF')).toBe(true);
+    const pdfText = pdf.body.toString('latin1');
+    expect(pdfText).toContain('/MediaBox [0 0 842 595]'); // A4 landscape
+    expect(pdfText).toContain('(Student ID)');
+    expect(pdfText).toContain('(Email)');
+    expect(pdfText).toContain('(C241073)');
+    expect(pdfText).toContain('(s1@test.com)');
 
     expect((await api.get(`/api/reports/teacher/course/${courseId}/export.csv`)
       .set(auth(seed.otherTeacher.token))).status).toBe(404);

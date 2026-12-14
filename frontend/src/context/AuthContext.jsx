@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (email, password) => saveAuth((await api.post('/auth/login', { email, password })).data);
-  const register = async (name, email, password) => saveAuth((await api.post('/auth/register', { name, email, password })).data);
+  const register = async (name, email, password, studentId) => saveAuth((await api.post('/auth/register', { name, email, password, studentId })).data);
   const googleLogin = async (idToken) => saveAuth((await api.post('/auth/google', { idToken })).data);
   const logout = () => {
     storage.remove('attendify_token');

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
 import Alert from '../components/Alert';
+import StudentIdentity from '../components/StudentIdentity';
 import { useLanguage } from '../context/LanguageContext';
 import Pagination from '../components/Pagination';
 import Loading from '../components/Loading';
@@ -151,7 +152,7 @@ export default function TeacherCourses() {
           {students.list.length === 0 ? <p className="text-slate-500">{t('No student has enrolled yet.')}</p>
             : <ul className="divide-y">{students.list.map(({ enrollmentId, student, enrolledAt }) => (
                 <li key={enrollmentId} className="flex flex-wrap justify-between gap-2 py-3">
-                  <span><b>{student?.name}</b> <span className="text-slate-500">{student?.email}</span></span>
+                  <StudentIdentity student={student} />
                   <span className="text-sm text-slate-500">{new Date(enrolledAt).toLocaleDateString()}</span>
                 </li>))}
               </ul>}

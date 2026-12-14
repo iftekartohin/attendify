@@ -206,6 +206,8 @@ const bn = {
   'Mark all as read': 'সব পড়া হয়েছে হিসেবে চিহ্নিত করুন',
   'No notifications yet.': 'এখনো কোনো নোটিফিকেশন নেই।',
   'My Profile': 'আমার প্রোফাইল', 'Student ID': 'ছাত্র আইডি',
+  'Your university student ID — teachers use it to identify you.': 'আপনার বিশ্ববিদ্যালয়ের ছাত্র আইডি — শিক্ষকরা এটি দিয়ে আপনাকে চিনবেন।',
+  'Please add your student ID — teachers identify you by ID, name and email.': 'অনুগ্রহ করে আপনার ছাত্র আইডি যোগ করুন — শিক্ষকরা আইডি, নাম ও ইমেইল দিয়ে আপনাকে চিনবেন।',
   Semester: 'সেমিস্টার', Section: 'সেকশন', 'Upload photo': 'ছবি আপলোড করুন',
   'Save Profile': 'প্রোফাইল সংরক্ষণ করুন', 'Profile updated.': 'প্রোফাইল হালনাগাদ হয়েছে।',
   'Digital ID Card': 'ডিজিটাল আইডি কার্ড', 'ID QR code': 'আইডি QR কোড',

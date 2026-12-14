@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
 import Alert from '../components/Alert';
 import { useLanguage } from '../context/LanguageContext';
+import StudentIdentity from '../components/StudentIdentity';
 
 const ROTATE_SECONDS = 15;
 
@@ -177,7 +178,7 @@ export default function TeacherSession() {
                 <ul className="space-y-2">
                   {live.present.map((p, i) => (
                     <li key={i} className="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2">
-                      <span className="font-medium">✅ {p.student?.name} <span className="text-sm text-slate-500">{p.student?.studentId || p.student?.email}</span></span>
+                      <span className="font-medium"><StudentIdentity student={p.student} prefix="✅" /></span>
                       <span className="text-sm capitalize text-slate-500">{t(p.status)} · {new Date(p.date).toLocaleTimeString()}</span>
                     </li>
                   ))}

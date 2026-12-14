@@ -204,7 +204,7 @@ Only the SHA-256 hash of the QR token is stored. Anti-proxy: rotating QR
 | GET | `/reports/teacher/overview` | T | Totals + per-course `{ creditHours, schedulePattern, expectedPeriodsPerWeek, enrolled, sessions, totalPeriods }` |
 | GET | `/reports/teacher/course/:courseId` | T | `{ course, totalClasses, totalPeriods, expectedPeriodsPerWeek, periodBreakdown[], students[] }`; each student: `presentPeriods, absentPeriods, percentage, periods[{date, periods, status, credited}]` |
 | GET | `/reports/teacher/course/:courseId/defaulters` | T | Students below 75% weighted |
-| GET | `/reports/teacher/course/:courseId/export.csv` | T | Excel CSV, one row per student per class day: `Student Name, Student ID, Email, Date, Periods, Status, Credited, Present Periods, Total Periods, Percentage` |
+| GET | `/reports/teacher/course/:courseId/export.csv` | T | Excel CSV, one row per student per class day: `Student ID, Student Name, Email, Date, Periods, Status, Credited, Present Periods, Total Periods, Percentage` |
 | GET | `/reports/teacher/course/:courseId/export.pdf` | T | PDF with Date / Periods / Status / Credited columns |
 | GET | `/reports/student/overview` | S | `{ totalPeriods, presentPeriods, absentPeriods, percentage, lowAttendance, courses[] }` with per-course period breakdown |
 

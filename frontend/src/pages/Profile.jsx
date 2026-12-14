@@ -105,9 +105,14 @@ export default function Profile() {
           <label className="block text-sm font-medium">{t('Email')}
             <input className="input mt-1 bg-slate-100" value={user?.email || ''} disabled />
           </label>
+          {user?.role === 'student' && !form.studentId && (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
+              {t('Please add your student ID — teachers identify you by ID, name and email.')}
+            </p>
+          )}
           <div className="grid grid-cols-3 gap-2">
             <label className="text-sm font-medium">{t('Student ID')}
-              <input className="input mt-1" placeholder="C2210xx" value={form.studentId || ''} onChange={(e) => set('studentId', e.target.value)} />
+              <input className="input mt-1" placeholder="C241073" required={user?.role === 'student'} value={form.studentId || ''} onChange={(e) => set('studentId', e.target.value)} />
             </label>
             <label className="text-sm font-medium">{t('Semester')}
               <input className="input mt-1" placeholder="5th" value={form.semester || ''} onChange={(e) => set('semester', e.target.value)} />
@@ -133,7 +138,7 @@ export default function Profile() {
               <div className="text-sm">
                 <p className="text-lg font-bold leading-tight">{form.name}</p>
                 <p className="text-blue-100">{user?.email}</p>
-                {form.studentId && <p>ID: {form.studentId}</p>}
+                <p>ID: {form.studentId || '—'}</p>
                 {(form.semester || form.section) && <p>{form.semester} semester{form.section ? ` · Section ${form.section}` : ''}</p>}
               </div>
             </div>

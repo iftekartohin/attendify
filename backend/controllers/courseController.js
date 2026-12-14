@@ -164,7 +164,7 @@ const getEnrolledStudents = async (req, res, next) => {
     const pg = parsePagination(req);
     const total = await Enrollment.countDocuments({ courseId: course._id });
     const enrollments = await pg.apply(Enrollment.find({ courseId: course._id })
-      .populate('studentId', 'name email role status').sort({ enrolledAt: 1 }));
+      .populate('studentId', 'name email studentId role status').sort({ enrolledAt: 1 }));
     const students = enrollments.map((e) => ({ enrollmentId: e._id, enrolledAt: e.enrolledAt, student: e.studentId }));
     return res.json({ students, pagination: pg.meta(total, students.length) });
   } catch (error) { next(error); }

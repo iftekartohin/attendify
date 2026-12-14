@@ -9,7 +9,7 @@ const Enrollment = require('../models/Enrollment');
 const { MenuItem, Book, CanteenSettings } = require('../models/Extras');
 const { generateUniqueJoinCode, ensureJoinCode } = require('../utils/joinCode');
 
-async function ensureUser(name, email, password, role) {
+async function ensureUser(name, email, password, role, studentId = '') {
   let user = await User.findOne({ email });
   if (!user) {
     user = await User.create({
@@ -17,6 +17,7 @@ async function ensureUser(name, email, password, role) {
       email,
       role,
       passwordHash: await bcrypt.hash(password, 10),
+      studentId,
     });
     console.log(`Seeded ${role}: ${email}`);
   }
@@ -25,7 +26,8 @@ async function ensureUser(name, email, password, role) {
 
 async function seedDemo() {
   const teacher = await ensureUser('Demo Teacher', 'teacher@attendify.demo', 'Teacher123', 'teacher');
-  const student = await ensureUser('Demo Student', 'student@attendify.demo', 'Student123', 'student');
+  const student = await ensureUser('Demo Student', 'student@attendify.demo', 'Student123', 'student', 'C221001');
+  if (!student.studentId) { student.studentId = 'C221001'; await student.save(); }
   await ensureUser('Demo Canteen Manager', 'canteen@attendify.demo', 'Canteen123', 'canteen');
 
   // 3-credit courses: 2 periods one day + 1 period another day.

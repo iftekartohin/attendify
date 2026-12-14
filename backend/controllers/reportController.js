@@ -197,12 +197,12 @@ const exportCsv = async (req, res, next) => {
     // One row per student per class day, with the period weight and the
     // credited periods, plus the student's weighted totals/percentage.
     const rows = students.flatMap((s) => (s.periods.length ? s.periods : [null]).map((per) => [
-      s.student?.name, s.student?.studentId || '', s.student?.email,
+      s.student?.studentId || '', s.student?.name, s.student?.email,
       per ? per.date : '', per ? per.periods : '', per ? per.status : '',
       per ? per.credited : '', s.presentPeriods, totalPeriods, `${s.percentage}%`,
     ].map(csvCell).join(',')));
     const lines = [
-      ['Student Name', 'Student ID', 'Email', 'Date', 'Periods', 'Status', 'Credited',
+      ['Student ID', 'Student Name', 'Email', 'Date', 'Periods', 'Status', 'Credited',
         'Present Periods', 'Total Periods', 'Percentage'].map(csvCell).join(','),
       ...rows,
     ];

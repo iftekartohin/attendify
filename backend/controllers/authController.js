@@ -11,7 +11,7 @@ const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
 // POST /api/auth/register  (students only — role from the request is ignored)
 const registerStudent = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body || {};
+    const { name, email, password, studentId } = req.body || {};
     if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
       return res.status(400).json({ message: 'Name, email and password are required.' });
     }
@@ -23,7 +23,10 @@ const registerStudent = async (req, res, next) => {
     if (exists) return res.status(409).json({ message: 'An account with this email already exists.' });
 
     const passwordHash = await bcrypt.hash(String(password), 10);
-    const user = await User.create({ name: name.trim(), email: email.trim(), passwordHash, role: 'student' });
+    const user = await User.create({
+      name: name.trim(), email: email.trim(), passwordHash, role: 'student',
+      studentId: typeof studentId === 'string' ? studentId.trim().slice(0, 30) : '',
+    });
     return res.status(201).json({ token: generateJwt(user), user: user.toSafeObject() });
   } catch (error) { next(error); }
 };

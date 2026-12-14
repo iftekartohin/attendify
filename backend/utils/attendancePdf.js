@@ -1,13 +1,13 @@
 // Beautiful hand-built attendance PDF (no extra dependency).
-// A4 portrait, teal/amber Attendify identity, summary cards, shaded table
+// A4 landscape (room for Student ID + name + email), teal/amber identity,
 // header, alternating rows, defaulter (<75%) highlighting, page footer.
 // English labels only: built-in Helvetica cannot render Bangla glyphs,
 // so non-Latin characters in names are replaced rather than broken.
 
-const PAGE_W = 595;
-const PAGE_H = 842;
+const PAGE_W = 842;
+const PAGE_H = 595;
 const MARGIN = 42;
-const CONTENT_W = PAGE_W - MARGIN * 2; // 511
+const CONTENT_W = PAGE_W - MARGIN * 2; // 758
 
 const TEAL = '0.059 0.463 0.431'; // #0f766e
 const TEAL_DARK = '0.075 0.306 0.302'; // #134e4a
@@ -35,21 +35,23 @@ const truncate = (t, maxWidth, size, bold = false) => {
 };
 
 const COLUMNS = [
-  { key: 'index', label: '#', width: 30, align: 'center' },
-  { key: 'name', label: 'Student name', width: 152, align: 'left' },
-  { key: 'studentId', label: 'Student ID', width: 78, align: 'left' },
-  { key: 'present', label: 'Present', width: 58, align: 'right' },
-  { key: 'absent', label: 'Absent', width: 54, align: 'right' },
-  { key: 'total', label: 'Total', width: 48, align: 'right' },
-  { key: 'percentage', label: '%', width: 48, align: 'right' },
-  { key: 'status', label: 'Status', width: 43, align: 'center' },
-]; // widths sum to CONTENT_W (511)
+  { key: 'index', label: '#', width: 28, align: 'center' },
+  { key: 'studentId', label: 'Student ID', width: 85, align: 'left' },
+  { key: 'name', label: 'Student name', width: 170, align: 'left' },
+  { key: 'email', label: 'Email', width: 210, align: 'left' },
+  { key: 'present', label: 'Present', width: 55, align: 'right' },
+  { key: 'absent', label: 'Absent', width: 55, align: 'right' },
+  { key: 'total', label: 'Total', width: 50, align: 'right' },
+  { key: 'percentage', label: '%', width: 50, align: 'right' },
+  { key: 'status', label: 'Status', width: 55, align: 'center' },
+]; // widths sum to CONTENT_W (758)
 
 function buildAttendancePdf({ course, teacherName, totalClasses, totalPeriods, students, dateRange, generatedAt }) {
   const rows = students.map((s, i) => ({
     index: String(i + 1),
     name: s.student?.name || '-',
     studentId: s.student?.studentId || '-',
+    email: s.student?.email || '-',
     present: String(s.presentPeriods),
     absent: String(s.absentPeriods),
     total: String(totalPeriods),
@@ -64,8 +66,8 @@ function buildAttendancePdf({ course, teacherName, totalClasses, totalPeriods, s
 
   // Layout: page 1 has header + summary, later pages repeat table header.
   const ROW_H = 20;
-  const firstPageRows = 24;
-  const laterPageRows = 32;
+  const firstPageRows = 13;
+  const laterPageRows = 21;
   const pages = [];
   if (rows.length <= firstPageRows) pages.push(rows);
   else {
@@ -146,7 +148,6 @@ function buildAttendancePdf({ course, teacherName, totalClasses, totalPeriods, s
       x += col.width;
     });
     // Sub-labels for period columns
-    text(MARGIN + 30 + 152 + 78 + 6, headerY - 0, 1, '', { color: WHITE });
 
     let rowY = headerY;
     if (!pageRows.length) {

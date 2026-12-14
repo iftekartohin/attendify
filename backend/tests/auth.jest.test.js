@@ -15,6 +15,10 @@ describe('auth: register', () => {
     expect(res.body.token).toBeTruthy();
     expect(res.body.user.role).toBe('student');
     expect(res.body.user.passwordHash).toBeUndefined();
+    const withId = await api.post('/api/auth/register')
+      .send({ name: 'ID Student', email: 'idstudent@test.com', password: 'student123', studentId: ' C241099 ' });
+    expect(withId.status).toBe(201);
+    expect(withId.body.user.studentId).toBe('C241099');
   });
 
   test('role in request body is ignored (cannot self-register as teacher or canteen manager)', async () => {

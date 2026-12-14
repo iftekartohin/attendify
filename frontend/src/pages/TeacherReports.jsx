@@ -3,6 +3,7 @@ import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Legend } from 'chart.js';
 import api, { getErrorMessage } from '../services/api';
 import Alert from '../components/Alert';
+import StudentIdentity, { studentIdLabel, studentOptionLabel } from '../components/StudentIdentity';
 import { useLanguage } from '../context/LanguageContext';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
@@ -109,11 +110,11 @@ export default function TeacherReports() {
 
           <div className="card overflow-x-auto">
             <h3 className="mb-4 text-xl font-bold">{t('Student-wise attendance')}</h3>
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead><tr className="border-b text-slate-500"><th className="py-2">{t('Student')}</th><th>{t('Email')}</th><th>{t('Total periods')}</th><th>{t('Present periods')}</th><th>{t('Late')}</th><th>{t('Absent')}</th><th>{t('Percentage')}</th><th>{t('Device')}</th></tr></thead>
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead><tr className="border-b text-slate-500"><th className="py-2">{t('Student ID')}</th><th>{t('Student')}</th><th>{t('Email')}</th><th>{t('Total periods')}</th><th>{t('Present periods')}</th><th>{t('Late')}</th><th>{t('Absent')}</th><th>{t('Percentage')}</th><th>{t('Device')}</th></tr></thead>
               <tbody>{report.students.map((s) => (
                 <tr key={s.student?._id} className="border-b last:border-0">
-                  <td className="py-3 font-medium">{s.student?.name}</td><td>{s.student?.email}</td>
+                  <td className="py-3 font-mono font-bold text-teal-800">{studentIdLabel(s.student)}</td><td className="font-medium">{s.student?.name}</td><td>{s.student?.email}</td>
                   <td>{s.totalPeriods}</td><td>{s.presentPeriods}</td><td>{s.late || 0}</td><td>{s.absentPeriods}</td>
                   <td className={s.percentage < 75 && s.totalPeriods > 0 ? 'font-bold text-red-600' : 'font-bold text-blue-800'}>{s.percentage}%</td>
                   <td><button className="btn-outline px-2 py-1 text-xs" onClick={() => resetDevice(s.student?._id, s.student?.name)}>{t('Reset device')}</button></td>
@@ -128,7 +129,7 @@ export default function TeacherReports() {
               ? <p className="text-slate-500">{t('No defaulters. Everyone is at 75% or above. 🎉')}</p>
               : report.students.filter((s) => report.totalPeriods > 0 && s.percentage < 75).map((s) => (
                 <p key={s.student?._id} className="border-b py-2 last:border-0">
-                  <b>{s.student?.name}</b> ({s.student?.email}) — <span className="font-bold text-red-600">{s.percentage}%</span>
+                  <StudentIdentity student={s.student} /> — <span className="font-bold text-red-600">{s.percentage}%</span>
                   <span className="text-slate-500"> {t('· present {present}/{total}', { present: s.presentPeriods, total: s.totalPeriods })}</span>
                 </p>
               ))}
@@ -144,7 +145,7 @@ export default function TeacherReports() {
               </select>
               <select className="input" required value={manual.studentId} onChange={(e) => setManual({ ...manual, studentId: e.target.value })}>
                 <option value="">{t('-- Student --')}</option>
-                {report.students.map((s) => <option key={s.student?._id} value={s.student?._id}>{s.student?.name}</option>)}
+                {report.students.map((s) => <option key={s.student?._id} value={s.student?._id}>{studentOptionLabel(s.student)}</option>)}
               </select>
               <select className="input" value={manual.status} onChange={(e) => setManual({ ...manual, status: e.target.value })}>
                 <option value="present">{t('Present')}</option>
@@ -163,7 +164,7 @@ export default function TeacherReports() {
                   <thead><tr className="border-b text-slate-500"><th className="py-2">{t('Student')}</th><th>{t('Date')}</th><th>{t('Periods')}</th><th>{t('Credited')}</th><th>{t('Status')}</th></tr></thead>
                   <tbody>{records.map((r) => (
                     <tr key={r._id} className="border-b last:border-0">
-                      <td className="py-3">{r.studentId?.name} <span className="text-slate-500">({r.studentId?.email})</span></td>
+                      <td className="py-3"><StudentIdentity student={r.studentId} /></td>
                       <td>{r.sessionId?.dateKey || new Date(r.date).toLocaleDateString()}</td>
                   <td>{r.sessionId?.periodCount || 1}</td>
                   <td className="font-semibold">{r.periodsCredited ?? 1}</td>

@@ -11,13 +11,13 @@ export default function Register() {
   const { t } = useLanguage();
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', studentId: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault(); setError(''); setBusy(true);
-    try { await register(form.name, form.email, form.password); navigate('/student'); }
+    try { await register(form.name, form.email, form.password, form.studentId.trim()); navigate('/student'); }
     catch (err) { setError(getErrorMessage(err)); } finally { setBusy(false); }
   };
 
@@ -58,6 +58,9 @@ export default function Register() {
           <Alert>{error}</Alert>
           <div><label className="mb-1 block font-medium">{t('Full name')}</label>
             <input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div><label className="mb-1 block font-medium">{t('Student ID')}</label>
+            <input className="input" required placeholder="C241073" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} />
+            <p className="mt-1 text-xs text-slate-500">{t('Your university student ID — teachers use it to identify you.')}</p></div>
           <div><label className="mb-1 block font-medium">{t('Email')}</label>
             <input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><label className="mb-1 block font-medium">{t('Password')}</label>
