@@ -1,4 +1,4 @@
-// Idempotent demo seed: creates demo teacher/student, two courses,
+// Idempotent demo seed: creates demo teacher/student/canteen manager, two courses,
 // enrollment, canteen menu and library books if they do not exist yet.
 // Used automatically on first deploy when SEED_DEMO=true (see server.js),
 // or manually: node scripts/seedDemo.js
@@ -25,6 +25,7 @@ async function ensureUser(name, email, password, role) {
 async function seedDemo() {
   const teacher = await ensureUser('Demo Teacher', 'teacher@attendify.demo', 'Teacher123', 'teacher');
   const student = await ensureUser('Demo Student', 'student@attendify.demo', 'Student123', 'student');
+  await ensureUser('Demo Canteen Manager', 'canteen@attendify.demo', 'Canteen123', 'canteen');
 
   // 3-credit courses: 2 periods one day + 1 period another day.
   for (const [courseName, courseCode, schedulePattern] of [
@@ -75,9 +76,14 @@ async function seedDemo() {
       bkashNumber: '01700000000',
       nagadNumber: '01800000000',
       accountName: 'Campus Canteen (Demo)',
-      deliveryFee: 0,
+      deliveryFee: 20,
     });
     console.log('Seeded demo canteen payment settings (placeholder numbers)');
+  } else if (!settings.deliveryFee && settings.accountName === 'Campus Canteen (Demo)') {
+    // Existing demo installs were seeded with free delivery; the default
+    // delivery charge is now ৳20 (still editable in Payment Settings).
+    settings.deliveryFee = 20;
+    await settings.save();
   }
 
   if ((await Book.countDocuments()) === 0) {

@@ -83,9 +83,10 @@ Separate code packages per member: `attendify-tohin-frontend.zip`,
 ### Campus
 - Library: book list/search, student requests issue, teacher approves/returns
 - Events / club notices
-- **Campus Canteen:** menu with prices/photos (emoji), sold-out toggle, cart,
+- **Campus Canteen:** menu with prices/photos (emoji), sold-out toggle, optional stock quantity
+  (ordering decrements stock; 0 = sold out; empty = unlimited), cart,
   pre-order with pickup time, **pickup or delivery** to classroom/hostel
-  (optional delivery fee), and three payment options:
+  (delivery charge ৳20 by default, editable in Payment Settings; pickup is free), and three payment options:
   - **Cash on Delivery** — pay cash to the rider on delivery, or at the
     counter on pickup. The order stays *unpaid* until the canteen marks
     "Cash received".
@@ -108,8 +109,8 @@ Separate code packages per member: `attendify-tohin-frontend.zip`,
   - Order status: Received → Preparing → Ready → Completed (pickup) or
     Received → Preparing → Out for delivery → Delivered (delivery), with an
     unpaid warning before completing an unpaid order, QR pickup token,
-    order history + rating, payment badges, and a teacher-side canteen
-    panel (menu, orders, payment verification, daily sales split by
+    order history + rating, payment badges, new-order bell notification to
+    canteen manager + teacher, and a canteen-manager panel (separate `canteen` role; teacher keeps oversight access) (menu, orders, payment verification, daily sales split by
     payment method with paid/unpaid/pending totals)
 - **Design:** deep teal/emerald + warm amber palette on warm off-white,
   gradient hero banners, rounded cards with soft shadows, icon navigation,
@@ -165,7 +166,16 @@ npm run dev              # http://localhost:5000  (health: /api/health)
 ```bash
 cd backend
 node scripts/createTeacher.js "Your Teacher Name" teacher@example.com "StrongPassword"
+# Canteen work is separate from teaching — create its own manager account
+# (can only access canteen menu/orders/payment settings/sales):
+node scripts/createCanteenManager.js "Canteen Manager" canteen@example.com "StrongPassword"
 ```
+
+Demo accounts (seeded when `SEED_DEMO=true`): teacher
+`teacher@attendify.demo` / `Teacher123`, student
+`student@attendify.demo` / `Student123`, canteen manager
+`canteen@attendify.demo` / `Canteen123`. Public registration always
+creates a student — teacher/canteen accounts cannot self-register.
 
 ### 4. Frontend (new terminal)
 ```bash

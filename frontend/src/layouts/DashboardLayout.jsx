@@ -18,6 +18,10 @@ const teacherLinks = [
   ['/teacher/canteen', '🍽️', 'Canteen'],
   ['/teacher/profile', '👤', 'Profile'],
 ];
+const canteenLinks = [
+  ['/canteen', '🍽️', 'Canteen Management'],
+  ['/canteen/profile', '👤', 'Profile'],
+];
 const studentLinks = [
   ['/student', '🏠', 'Overview'],
   ['/student/courses', '📚', 'Courses'],
@@ -38,15 +42,15 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [unread, setUnread] = useState(0);
-  const links = user?.role === 'teacher' ? teacherLinks : studentLinks;
-  const base = user?.role === 'teacher' ? '/teacher' : '/student';
+  const links = user?.role === 'teacher' ? teacherLinks : user?.role === 'canteen' ? canteenLinks : studentLinks;
+  const base = user?.role === 'teacher' ? '/teacher' : user?.role === 'canteen' ? '/canteen' : '/student';
 
   useEffect(() => {
     const load = () => api.get('/notifications').then(({ data }) => setUnread(data.unread)).catch(() => {});
     load();
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
-  }, []);
+  }, [user?.role]);
 
   const handleLogout = () => { logout(); navigate('/login'); };
   const linkClass = ({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : 'nav-link-idle'}`;
@@ -79,11 +83,11 @@ export default function DashboardLayout() {
 
         <nav className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-4 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pb-2">
           <NavLink to={`${base}/notifications`} className={linkClass}>
-            <span aria-hidden>🔔</span> Notifications
+            <span aria-hidden>🔔</span> {t('Notifications')}
             {unread > 0 && <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white shadow">{unread}</span>}
           </NavLink>
           {links.map(([to, icon, label]) => (
-            <NavLink key={to} to={to} end={to === '/teacher' || to === '/student'} className={linkClass}>
+            <NavLink key={to} to={to} end={to === '/teacher' || to === '/student' || to === '/canteen'} className={linkClass}>
               <span aria-hidden>{icon}</span> {t(label)}
             </NavLink>
           ))}

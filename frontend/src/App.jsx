@@ -22,13 +22,14 @@ import Campus from './pages/Campus';
 import Canteen from './pages/Canteen';
 import Tools from './pages/Tools';
 import { useLanguage } from './context/LanguageContext';
+import { roleHome } from './services/roleHome';
 
 function HomeRedirect() {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
   if (loading) return <div className="p-10 text-center text-blue-700">{t('Loading...')}</div>;
   if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={user.role === 'teacher' ? '/teacher' : '/student'} replace />;
+  return <Navigate to={roleHome(user.role)} replace />;
 }
 
 // Pages shared by both roles (the page itself adapts to the role).
@@ -59,6 +60,13 @@ export default function App() {
         <Route path="session" element={<TeacherSession />} />
         <Route path="reports" element={<TeacherReports />} />
         {sharedRoutes}
+      </Route>
+
+      {/* Canteen manager: canteen management + profile only. */}
+      <Route path="/canteen" element={<ProtectedRoute role="canteen"><DashboardLayout /></ProtectedRoute>}>
+        <Route index element={<Canteen />} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       <Route path="/student" element={<ProtectedRoute role="student"><DashboardLayout /></ProtectedRoute>}>

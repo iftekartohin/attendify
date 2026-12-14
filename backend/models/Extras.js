@@ -167,6 +167,9 @@ const MenuItem = mongoose.model('MenuItem', new Schema({
   emoji: { type: String, default: '🍽️' },
   category: { type: String, default: 'Main', trim: true },
   soldOut: { type: Boolean, default: false },
+  // Optional stock quantity: null = unlimited (previous behaviour).
+  // When set, ordering decrements it; at 0 the item shows Sold Out.
+  stock: { type: Number, default: null, min: 0 },
 }, { timestamps: true }));
 
 // Canteen payment settings (single document, key = 'canteen').
@@ -177,7 +180,7 @@ const CanteenSettings = mongoose.model('CanteenSettings', new Schema({
   bkashNumber: { type: String, default: '', trim: true },
   nagadNumber: { type: String, default: '', trim: true },
   accountName: { type: String, default: 'Campus Canteen', trim: true },
-  deliveryFee: { type: Number, default: 0, min: 0 },
+  deliveryFee: { type: Number, default: 20, min: 0 },
 }, { timestamps: true }));
 
 const Order = mongoose.model('Order', new Schema({

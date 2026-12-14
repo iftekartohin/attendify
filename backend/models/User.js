@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema(
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],
     },
     passwordHash: { type: String, required: true, select: false },
-    role: { type: String, enum: ['teacher', 'student'], required: true },
+    role: { type: String, enum: ['teacher', 'student', 'canteen'], required: true },
     status: { type: String, enum: ['active', 'inactive'], default: 'active' },
     // Profile fields (editable from the Profile page)
     studentId: { type: String, trim: true, default: '' },

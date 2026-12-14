@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { Book, BookIssue, Event, MenuItem, Order, CanteenSettings } = require('../models/Extras');
-const { notify } = require('../utils/notify');
+const { notify, notifyRoles } = require('../utils/notify');
 const { parsePagination } = require('../utils/pagination');
 
 // Escape user search text before using it in a RegExp (search must be a
@@ -136,20 +136,38 @@ const updateCanteenSettings = wrap(async (req, res) => {
   res.json({ message: 'Payment settings saved.', settings: settingsView(doc) });
 });
 
+// Effective sold-out: manual toggle OR stock quantity reached 0.
+const menuView = (item) => {
+  const obj = item.toObject ? item.toObject() : { ...item };
+  obj.stock = obj.stock === undefined ? null : obj.stock;
+  obj.soldOut = Boolean(obj.soldOut) || obj.stock === 0;
+  return obj;
+};
+// '' / null / undefined = unlimited stock; otherwise a whole number >= 0.
+const parseStock = (v) => {
+  if (v === undefined || v === null || v === '') return { ok: true, value: null };
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 0 || n > 100000) return { ok: false };
+  return { ok: true, value: n };
+};
 const listMenu = wrap(async (req, res) => {
   const pg = parsePagination(req);
   const total = await MenuItem.countDocuments();
   const items = await pg.apply(MenuItem.find().sort({ category: 1, name: 1 }));
-  res.json({ items, pagination: pg.meta(total, items.length) });
+  res.json({ items: items.map(menuView), pagination: pg.meta(total, items.length) });
 });
 const createMenuItem = wrap(async (req, res) => {
-  const { name, description, price, emoji, category } = req.body || {};
+  const { name, description, price, emoji, category, stock } = req.body || {};
   if (!name || price === undefined) return res.status(400).json({ message: 'Name and price are required.' });
   if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
     return res.status(400).json({ message: 'Price must be a positive number.' });
   }
-  const item = await MenuItem.create({ name, description, price: Number(price), emoji: emoji || '🍽️', category });
-  res.status(201).json({ item });
+  const parsedStock = parseStock(stock);
+  if (!parsedStock.ok) return res.status(400).json({ message: 'Stock must be a whole number (0 or more), or empty for unlimited.' });
+  const item = await MenuItem.create({
+    name, description, price: Number(price), emoji: emoji || '🍽️', category, stock: parsedStock.value,
+  });
+  res.status(201).json({ item: menuView(item) });
 });
 const updateMenuItem = wrap(async (req, res) => {
   const item = await MenuItem.findById(req.params.id);
@@ -162,8 +180,15 @@ const updateMenuItem = wrap(async (req, res) => {
     item.price = Number(req.body.price);
   }
   if (req.body.soldOut !== undefined) item.soldOut = Boolean(req.body.soldOut);
+  if (req.body.stock !== undefined) {
+    const parsedStock = parseStock(req.body.stock);
+    if (!parsedStock.ok) return res.status(400).json({ message: 'Stock must be a whole number (0 or more), or empty for unlimited.' });
+    item.stock = parsedStock.value;
+    // Restocking clears the manual sold-out toggle.
+    if (parsedStock.value === null || parsedStock.value > 0) item.soldOut = false;
+  }
   await item.save();
-  res.json({ item });
+  res.json({ item: menuView(item) });
 });
 const deleteMenuItem = wrap(async (req, res) => {
   const item = await MenuItem.findById(req.params.id);
@@ -235,15 +260,40 @@ const createOrder = wrap(async (req, res) => {
   if (transactionId && !validTrxId(transactionId)) {
     return res.status(400).json({ message: 'Transaction ID (TrxID) looks invalid. Check it in your payment app.' });
   }
-  const lines = [];
-  let subtotal = 0;
+  // Aggregate duplicate cart lines so stock checks cannot be bypassed.
+  const wanted = new Map();
   for (const line of items) {
-    const item = await MenuItem.findById(line.itemId).catch(() => null);
-    if (!item) return res.status(400).json({ message: 'A cart item no longer exists.' });
-    if (item.soldOut) return res.status(400).json({ message: `"${item.name}" is sold out.` });
     const qty = Math.max(1, Math.min(20, Number(line.qty) || 1));
+    wanted.set(String(line.itemId), (wanted.get(String(line.itemId)) || 0) + qty);
+  }
+  const lines = [];
+  const stockItems = [];
+  let subtotal = 0;
+  for (const [itemId, qty] of wanted) {
+    // eslint-disable-next-line no-await-in-loop
+    const item = await MenuItem.findById(itemId).catch(() => null);
+    if (!item) return res.status(400).json({ message: 'A cart item no longer exists.' });
+    if (item.soldOut || item.stock === 0) return res.status(400).json({ message: `"${item.name}" is sold out.` });
+    if (item.stock !== null && item.stock !== undefined && qty > item.stock) {
+      return res.status(400).json({ message: `Only ${item.stock} × "${item.name}" left in stock.` });
+    }
     lines.push({ itemId: item._id, name: item.name, price: item.price, qty });
+    if (item.stock !== null && item.stock !== undefined) stockItems.push({ item, qty });
     subtotal += item.price * qty;
+  }
+  // Decrement stock atomically; roll back if a concurrent order took it.
+  const decremented = [];
+  for (const { item, qty } of stockItems) {
+    // eslint-disable-next-line no-await-in-loop
+    const r = await MenuItem.updateOne(
+      { _id: item._id, stock: { $gte: qty } }, { $inc: { stock: -qty } }
+    );
+    if (r.modifiedCount !== 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.all(decremented.map((d) => MenuItem.updateOne({ _id: d.item._id }, { $inc: { stock: d.qty } })));
+      return res.status(400).json({ message: `"${item.name}" just sold out. Please check the menu again.` });
+    }
+    decremented.push({ item, qty });
   }
   const deliveryFee = isDelivery ? settings.deliveryFee : 0;
   const total = subtotal + deliveryFee;
@@ -264,6 +314,14 @@ const createOrder = wrap(async (req, res) => {
     pickupCode: crypto.randomBytes(4).toString('hex').toUpperCase(),
   });
   await notify(req.user._id, 'order', 'Order received', `Code ${order.pickupCode} · total ৳${total} · ${method === 'cash' ? 'Cash on Delivery' : PAYMENT_LABELS[method]}`, '/student/canteen');
+  // New-order alert for the people who run the canteen: canteen manager
+  // account(s) and teacher(s) (oversight), with a bell notification.
+  const summary = lines.map((l) => `${l.name} ×${l.qty}`).join(', ');
+  await notifyRoles(
+    ['canteen', 'teacher'], 'order', 'New canteen order 🍽️',
+    `${req.user.name}: ${summary} · total ৳${total}${isDelivery ? ` (incl. ৳${deliveryFee} delivery) · deliver to ${order.deliveryLocation}` : ' · pickup'} · code ${order.pickupCode}`,
+    (role) => (role === 'canteen' ? '/canteen' : '/teacher/canteen')
+  );
   res.status(201).json({ message: 'Order placed.', order: await orderView(order, settings) });
 });
 const listOrders = wrap(async (req, res) => {

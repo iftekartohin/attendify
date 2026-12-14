@@ -1,5 +1,5 @@
 const {
-  api, auth, connectTestDb, disconnectTestDb, seedBasics,
+  api, auth, connectTestDb, createUser, disconnectTestDb, seedBasics,
 } = require('./helpers/testDb');
 
 let seed;
@@ -171,7 +171,9 @@ describe('canteen menu + settings', () => {
         deliveryLocation: 'Room 402',
       });
     expect(placed.status).toBe(201);
-    expect(placed.body.order.total).toBe(140); // 120 + 20 delivery fee
+    expect(placed.body.order.subtotal).toBe(120);
+    expect(placed.body.order.deliveryFee).toBe(20);
+    expect(placed.body.order.total).toBe(140); // 120 + 20 delivery charge
     expect(placed.body.order.paymentStatus).toBe('unpaid');
     expect(placed.body.order.pickupQr).toMatch(/^data:image\/png/);
     const orderId = placed.body.order._id;
@@ -263,10 +265,99 @@ describe('canteen menu + settings', () => {
       .send({ name: 'Singara', price: 30, category: 'Snacks' });
     const placed = await api.post('/api/canteen/orders').set(student)
       .send({ items: [{ itemId: created.body.item._id, qty: 2 }], paymentMethod: 'cash' });
+    expect(placed.body.order.deliveryFee).toBe(0); // pickup is free
     expect(placed.body.order.total).toBe(60);
     expect((await api.patch(`/api/canteen/orders/${placed.body.order._id}`).set(teacher)
       .send({ status: 'Out for delivery' })).status).toBe(400);
     expect((await api.post(`/api/canteen/orders/${placed.body.order._id}/payment`).set(student)
       .send({ transactionId: 'ABC1234567' })).status).toBe(400);
+  });
+});
+
+describe('canteen manager role (separate from teacher)', () => {
+  test('canteen role manages canteen only; blocked from teacher/student areas', async () => {
+    const mgr = await createUser({ name: 'Canteen Mgr', email: 'canteen@test.com', role: 'canteen' });
+    const canteen = auth(mgr.token);
+
+    // Can do canteen management: menu, settings (incl. delivery charge), sales, orders
+    const item = await api.post('/api/canteen/menu').set(canteen)
+      .send({ name: 'Tea', price: 20, category: 'Drinks' });
+    expect(item.status).toBe(201);
+    const settings = await api.put('/api/canteen/settings').set(canteen).send({ deliveryFee: 20 });
+    expect(settings.status).toBe(200);
+    expect(settings.body.settings.deliveryFee).toBe(20);
+    expect((await api.get('/api/canteen/sales').set(canteen)).status).toBe(200);
+    expect((await api.get('/api/canteen/orders').set(canteen)).status).toBe(200);
+
+    // Delivery order total includes the ৳20 charge; canteen updates status + payment
+    const placed = await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: item.body.item._id, qty: 2 }], fulfilment: 'delivery', deliveryLocation: 'Room 101' });
+    expect(placed.body.order.subtotal).toBe(40);
+    expect(placed.body.order.deliveryFee).toBe(20);
+    expect(placed.body.order.total).toBe(60);
+    expect((await api.patch(`/api/canteen/orders/${placed.body.order._id}`).set(canteen)
+      .send({ status: 'Preparing' })).status).toBe(200);
+    expect((await api.patch(`/api/canteen/orders/${placed.body.order._id}/payment`).set(canteen)
+      .send({ action: 'mark_paid' })).status).toBe(200);
+
+    // Cannot order as a student, and cannot touch teacher/course/classroom areas
+    expect((await api.post('/api/canteen/orders').set(canteen)
+      .send({ items: [{ itemId: item.body.item._id, qty: 1 }] })).status).toBe(403);
+    expect((await api.get('/api/courses').set(canteen)).status).toBe(403);
+    expect((await api.get('/api/reports/teacher/overview').set(canteen)).status).toBe(403);
+    expect((await api.get('/api/attendance/my').set(canteen)).status).toBe(403);
+    expect((await api.get('/api/notices').set(canteen)).status).toBe(403);
+    expect((await api.get('/api/books').set(canteen)).status).toBe(403);
+    expect((await api.post('/api/sessions').set(canteen).send({})).status).toBe(403);
+    // Own profile still works
+    expect((await api.get('/api/auth/me').set(canteen)).body.user.role).toBe('canteen');
+
+    // New-order notification reached canteen manager AND teacher (bell)
+    const canteenNotes = await api.get('/api/notifications').set(canteen);
+    expect(canteenNotes.status).toBe(200);
+    expect(canteenNotes.body.unread).toBeGreaterThanOrEqual(1);
+    expect(canteenNotes.body.notifications.some((n) => /New canteen order/.test(n.title))).toBe(true);
+    const teacherNotes = await api.get('/api/notifications').set(teacher);
+    expect(teacherNotes.body.notifications.some((n) => /New canteen order/.test(n.title))).toBe(true);
+  });
+});
+
+describe('canteen stock quantity', () => {
+  test('stock decrements on order, 0 = sold out, unlimited stays unlimited', async () => {
+    const mgr = await createUser({ name: 'Stock Mgr', email: 'stock@test.com', role: 'canteen' });
+    const canteen = auth(mgr.token);
+    const limited = await api.post('/api/canteen/menu').set(canteen)
+      .send({ name: 'Limited Biryani', price: 100, stock: 2 });
+    expect(limited.status).toBe(201);
+    expect(limited.body.item.stock).toBe(2);
+    expect((await api.post('/api/canteen/menu').set(canteen)
+      .send({ name: 'Bad Stock', price: 10, stock: -1 })).status).toBe(400);
+    const limitedId = limited.body.item._id;
+
+    // Ordering more than stock is refused
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: limitedId, qty: 3 }] })).status).toBe(400);
+    // Order both -> stock 0 -> sold out, cannot order again
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: limitedId, qty: 2 }] })).status).toBe(201);
+    const menu = await api.get('/api/canteen/menu?limit=100').set(student);
+    const after = menu.body.items.find((i) => i._id === limitedId);
+    expect(after.stock).toBe(0);
+    expect(after.soldOut).toBe(true);
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: limitedId, qty: 1 }] })).status).toBe(400);
+    // Restock makes it available again
+    const restocked = await api.put(`/api/canteen/menu/${limitedId}`).set(canteen).send({ stock: 5 });
+    expect(restocked.body.item.stock).toBe(5);
+    expect(restocked.body.item.soldOut).toBe(false);
+
+    // No stock set = unlimited, ordering does not create a limit
+    const unlimited = await api.post('/api/canteen/menu').set(canteen)
+      .send({ name: 'Unlimited Tea', price: 20 });
+    expect(unlimited.body.item.stock).toBeNull();
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: unlimited.body.item._id, qty: 5 }] })).status).toBe(201);
+    const menu2 = await api.get('/api/canteen/menu?limit=100').set(student);
+    expect(menu2.body.items.find((i) => i._id === unlimited.body.item._id).stock).toBeNull();
   });
 });

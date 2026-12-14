@@ -5,6 +5,7 @@ import { getErrorMessage } from '../services/api';
 import Alert from '../components/Alert';
 import LanguageToggle from '../components/LanguageToggle';
 import { useLanguage } from '../context/LanguageContext';
+import { roleHome } from '../services/roleHome';
 
 export default function Login() {
   const { t } = useLanguage();
@@ -18,7 +19,7 @@ export default function Login() {
     e.preventDefault(); setError(''); setBusy(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(user.role === 'teacher' ? '/teacher' : '/student');
+      navigate(roleHome(user.role));
     } catch (err) { setError(getErrorMessage(err)); } finally { setBusy(false); }
   };
 
@@ -63,7 +64,7 @@ export default function Login() {
             <input className="input" type="password" required placeholder={t('Your password')} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
           <button className="btn-primary w-full" disabled={busy}>{busy ? t('Logging in…') : t('Login →')}</button>
           <p className="text-center text-sm text-slate-600">{t('New student?')} <Link className="font-semibold text-blue-700" to="/register">{t('Register here')}</Link></p>
-          <p className="text-center text-xs text-slate-400">{t('Teacher accounts are created by the administrator.')}</p>
+          <p className="text-center text-xs text-slate-400">{t('Teacher and canteen manager accounts are created by the administrator.')}</p>
         </div>
       </form>
     </div>

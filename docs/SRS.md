@@ -70,7 +70,7 @@ in **English and Bangla**.
 
 ## 2. Scope
 
-**In scope:** two roles (teacher, student); course management and enrollment;
+**In scope:** three roles (teacher, student, canteen manager); course management and enrollment;
 QR attendance with anti-proxy controls; attendance reports and export;
 classroom communication and assessment; routine/exams/leave/notifications/
 messages/profile/digital ID; to-do and CGPA tools; library, events, anonymous
@@ -86,7 +86,8 @@ an admin/super-user role (teacher accounts are created by a secure script).
 ## 3. Users and roles
 | Role | Description | Account creation |
 |---|---|---|
-| Teacher | Owns courses; runs QR sessions; publishes classroom content; manages library/events/canteen; verifies payments | **Cannot self-register** — created only by `backend/scripts/createTeacher.js` (or demo seed) |
+| Teacher | Owns courses; runs QR sessions; publishes classroom content; manages library/events; canteen oversight access | **Cannot self-register** — created only by `backend/scripts/createTeacher.js` (or demo seed) |
+| Canteen Manager | Manages only the canteen: menu, orders/status, payment settings + TrxID/cash verification, sales. No course/attendance/classroom access | **Cannot self-register** — created only by `backend/scripts/createCanteenManager.js` (or demo seed) |
 | Student | Enrolls in courses; marks attendance; uses classroom, campus and canteen services | Self-registration (role is forced to `student` by the server) |
 
 ## 4. Functional Requirements
@@ -246,7 +247,7 @@ events, to-do, CGPA, profile, and digital ID in the same app.
 - **C-06** Free-tier hosting (Render free plan + Atlas free cluster) — cold starts are possible.
 
 ## 8. Assumptions
-- **A-01** One institution, one teacher role acting also as canteen/library manager for the demo.
+- **A-01** One institution; canteen work is assigned to a separate Canteen Manager account, teacher work stays separate (teacher keeps oversight access for demo). Delivery charge default ৳20 (editable), pickup free.
 - **A-02** Students have a smartphone with a browser and camera.
 - **A-03** The teacher displays the QR in the classroom (projector/screen) and students are physically present.
 - **A-04** Demo seed data (teacher/student accounts, a course, canteen menu, placeholder payment numbers) is replaced with real data before real use.

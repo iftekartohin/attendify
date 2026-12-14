@@ -16,11 +16,14 @@ describe('auth: register', () => {
     expect(res.body.user.passwordHash).toBeUndefined();
   });
 
-  test('role in request body is ignored (cannot self-register as teacher)', async () => {
+  test('role in request body is ignored (cannot self-register as teacher or canteen manager)', async () => {
     const res = await api.post('/api/auth/register')
       .send({ name: 'Sneaky', email: 'sneaky@test.com', password: 'student123', role: 'teacher' });
     expect(res.status).toBe(201);
     expect(res.body.user.role).toBe('student');
+    const sneaky2 = await api.post('/api/auth/register')
+      .send({ name: 'Sneaky2', email: 'sneaky2@test.com', password: 'student123', role: 'canteen' });
+    expect(sneaky2.body.user.role).toBe('student');
   });
 
   test('duplicate email is rejected with 409', async () => {

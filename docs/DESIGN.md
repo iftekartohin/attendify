@@ -46,7 +46,7 @@ collections live in `backend/models/Extras.js`. Every document also has `_id`,
 ### 2.1 Core
 | Collection | Fields (type, notes) | Keys / indexes |
 |---|---|---|
-| **User** | name (String, req), email (String, req, lowercase, format-checked), passwordHash (String, req, `select:false`), role (enum teacher/student), status (active/inactive), studentId, semester, section, photo (data-URL), deviceId (bound device, nullable) | unique: email |
+| **User** | name (String, req), email (String, req, lowercase, format-checked), passwordHash (String, req, `select:false`), role (enum teacher/student/canteen), status (active/inactive), studentId, semester, section, photo (data-URL), deviceId (bound device, nullable) | unique: email |
 | **Course** | courseName (req), courseCode (req, uppercase), teacherId → User, creditHours (Number, default 3), weeklySchedule[] {day, periods} — e.g. [{Sunday, 2}, {Tuesday, 1}] for a 3-credit course (2 days/week; sometimes 3 periods in one day) | unique: (teacherId, courseCode) |
 | **Enrollment** | studentId → User, courseId → Course, enrolledAt | unique: (studentId, courseId) |
 | **AttendanceSession** | courseId → Course, teacherId → User, **date, periodCount (1/2/3)** — the day's period weight ("Periods today", auto-suggested from `Course.weeklySchedule` for that weekday, teacher may override). **One session per class day**: a 2-period day is one session with `periodCount` = 2, a 3-period day one session with `periodCount` = 3; students scan once. startTime, endTime, status (active/ended), tokenHash (SHA-256, `select:false`), expiresAt, prevTokenHash + prevTokenValidUntil (rotation grace), tokenRotatedAt, locationCheck (bool), latitude, longitude, radiusMeters (default 100) | unique: tokenHash |
@@ -130,7 +130,7 @@ CREATE TABLE users (
   name          VARCHAR(120) NOT NULL,
   email         VARCHAR(160) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role          VARCHAR(10) NOT NULL CHECK (role IN ('teacher','student')),
+  role          VARCHAR(10) NOT NULL CHECK (role IN ('teacher','student','canteen')),
   status        VARCHAR(10) NOT NULL DEFAULT 'active'
                 CHECK (status IN ('active','inactive')),
   student_id    VARCHAR(30) DEFAULT '', semester VARCHAR(20) DEFAULT '',
@@ -322,3 +322,6 @@ migration as follow-up work. The schema in §4 is ready either way.
 | ER | `diagrams/er.png/.mmd` | Entities, attributes, cardinality |
 | System architecture | `diagrams/system-architecture.png/.mmd` | Tiers, hosting, external services |
 | Component | `diagrams/component.png/.mmd` | Frontend/backend components and dependencies |
+
+
+> Update (2026-12-14): a separate **Canteen Manager** role (`canteen`) manages only the canteen (menu, orders, payment settings, sales); teacher work stays separate and the teacher keeps oversight access. Canteen accounts are created only via `backend/scripts/createCanteenManager.js` (no self-registration). Delivery orders add a delivery charge (default ৳20, editable in Payment Settings) to the total; pickup is free.

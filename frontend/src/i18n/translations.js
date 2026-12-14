@@ -12,7 +12,7 @@ const bn = {
   Tools: 'টুলস', Notifications: 'নোটিফিকেশন', Logout: 'লগআউট',
   'Smart Campus Platform': 'স্মার্ট ক্যাম্পাস প্ল্যাটফর্ম',
   'QR attendance · Classroom · Canteen — all in one place': 'QR উপস্থিতি · ক্লাসরুম · ক্যান্টিন — সব এক জায়গায়',
-  Teacher: 'শিক্ষক', Student: 'ছাত্র', teacher: 'শিক্ষক', student: 'ছাত্র',
+  Teacher: 'শিক্ষক', Student: 'ছাত্র', teacher: 'শিক্ষক', student: 'ছাত্র', canteen: 'ক্যান্টিন ম্যানেজার', 'Canteen Manager': 'ক্যান্টিন ম্যানেজার', 'Canteen Management': 'ক্যান্টিন ব্যবস্থাপনা',
   'Loading...': 'লোড হচ্ছে...', '⏳ Loading your dashboard…': '⏳ ড্যাশবোর্ড লোড হচ্ছে…',
 
   // Auth
@@ -324,6 +324,15 @@ const bn = {
   'Teacher note:': 'শিক্ষকের নোট:', 'New to-do...': 'নতুন করণীয়...', '· due': '· শেষ তারিখ',
   'Account: {name} · Amount:': 'অ্যাকাউন্ট: {name} · পরিমাণ:',
   'Delivery fee — ৳{fee}': 'ডেলিভারি ফি — ৳{fee}', 'Total: ৳{total}': 'মোট: ৳{total}',
+  'Subtotal: ৳{amount}': 'খাবারের দাম: ৳{amount}', 'Items: ৳{amount}': 'খাবার: ৳{amount}',
+  'Delivery charge: ৳{fee}': 'ডেলিভারি চার্জ: ৳{fee}',
+  'Pickup: free (no delivery charge)': 'নিজে নিলে ফ্রি (ডেলিভারি চার্জ নেই)',
+  '🏃 Pickup from canteen (free)': '🏃 ক্যান্টিন থেকে নিজে নেওয়া (ফ্রি)',
+  '🛵 Delivery to classroom / hostel (+৳{fee} delivery charge)': '🛵 ক্লাসরুম / হোস্টেলে ডেলিভারি (+৳{fee} ডেলিভারি চার্জ)',
+  'Teacher and canteen manager accounts are created by the administrator.': 'শিক্ষক ও ক্যান্টিন ম্যানেজারের অ্যাকাউন্ট অ্যাডমিন তৈরি করেন।',
+  'Stock left: {count}': 'স্টক বাকি: {count}', 'Save stock': 'স্টক সেভ করুন', 'Stock saved.': 'স্টক সেভ হয়েছে।',
+  'Stock quantity (optional — empty = unlimited)': 'স্টকের পরিমাণ (ঐচ্ছিক — খালি = সীমাহীন)',
+  'Stock (empty = unlimited)': 'স্টক (খালি = সীমাহীন)', Notifications: 'নোটিফিকেশন',
   '(incl. ৳{fee} delivery)': '(ডেলিভারি ৳{fee}সহ)', '🏃 Pickup': '🏃 নিজে নেওয়া',
   Midterm: 'মিডটার্ম', Final: 'ফাইনাল', Other: 'অন্যান্য', Assignment: 'অ্যাসাইনমেন্ট',
 

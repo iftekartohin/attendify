@@ -33,7 +33,10 @@ const payLabel = (o, t) => {
 export default function Canteen() {
   const { t } = useLanguage();
   const { user } = useAuth();
-  const isTeacher = user?.role === 'teacher'; // teacher role manages the canteen
+  // Canteen work belongs to the canteen manager (teacher keeps access for
+// demo/oversight). Students order; managers manage menu/orders/sales.
+  const isManager = user?.role === 'teacher' || user?.role === 'canteen';
+  const isStudent = user?.role === 'student';
   const [items, setItems] = useState([]);
   const [menuPagination, setMenuPagination] = useState(null);
   const [menuPage, setMenuPage] = useState(1);
@@ -54,6 +57,7 @@ export default function Canteen() {
   const [trxInputs, setTrxInputs] = useState({});
   const [form, setForm] = useState({});
   const [settingsForm, setSettingsForm] = useState(null);
+  const [stockInputs, setStockInputs] = useState({});
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -68,9 +72,9 @@ export default function Canteen() {
       setItems(m.data.items); setMenuPagination(m.data.pagination);
       setOrders(o.data.orders); setOrdersPagination(o.data.pagination);
       setSettings(st.data.settings);
-      if (isTeacher) setSales((await api.get('/canteen/sales')).data);
+      if (isManager) setSales((await api.get('/canteen/sales')).data);
     } catch (e) { setError(getErrorMessage(e)); }
-  }, [isTeacher, menuPage, ordersPage]);
+  }, [isManager, menuPage, ordersPage]);
   useEffect(() => {
     load();
     const t = setInterval(load, 8000);
@@ -96,13 +100,13 @@ export default function Canteen() {
 
   // Show the bKash/Nagad payment QR at checkout (amount = cart total).
   useEffect(() => {
-    if (isTeacher || payment === 'cash' || cartTotal <= 0) { setCheckoutQr(null); return; }
+    if (isManager || payment === 'cash' || cartTotal <= 0) { setCheckoutQr(null); return; }
     let cancelled = false;
     api.post('/canteen/payment-qr', { paymentMethod: payment, amount: cartTotal })
       .then((r) => { if (!cancelled) setCheckoutQr(r.data); })
       .catch((e) => { if (!cancelled) { setCheckoutQr(null); setError(getErrorMessage(e)); } });
     return () => { cancelled = true; };
-  }, [payment, cartTotal, isTeacher]);
+  }, [payment, cartTotal, isManager]);
 
   const placeOrder = async () => {
     const r = await act(() => api.post('/canteen/orders', {
@@ -146,7 +150,7 @@ export default function Canteen() {
       </div>
       <Alert>{error}</Alert><Alert type="success">{message}</Alert>
 
-      {isTeacher && sales && (
+      {isManager && sales && (
         <div className="space-y-3">
           <div className="grid gap-4 sm:grid-cols-4">
             <div className="card"><p className="text-sm text-slate-500">{t("Today's orders")}</p><p className="text-3xl font-bold text-blue-800">{sales.totalOrders}</p></div>
@@ -171,7 +175,7 @@ export default function Canteen() {
         </div>
       )}
 
-      {isTeacher && settings && (
+      {isManager && settings && (
         <form className="card grid gap-3 sm:grid-cols-2" onSubmit={(e) => {
           e.preventDefault();
           act(() => api.put('/canteen/settings', settingsForm || settings), t('Payment settings saved.'));
@@ -201,14 +205,15 @@ export default function Canteen() {
         </form>
       )}
 
-      {isTeacher && (
-        <form className="card grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); act(() => api.post('/canteen/menu', { name: form.name, price: form.price, emoji: form.emoji, category: form.category, description: form.description }), t('Menu item added.')); }}>
+      {isManager && (
+        <form className="card grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); act(() => api.post('/canteen/menu', { name: form.name, price: form.price, emoji: form.emoji, category: form.category, description: form.description, stock: form.stock === '' || form.stock === undefined ? null : form.stock }), t('Menu item added.')); }}>
           <h3 className="text-lg font-bold sm:col-span-2">{t('Add menu item')}</h3>
           <input className="input" placeholder={t('Food name (e.g. Chicken Biryani)')} required value={form.name || ''} onChange={(e) => set('name', e.target.value)} />
           <input className="input" type="number" min="1" placeholder={t('Price (৳)')} required value={form.price || ''} onChange={(e) => set('price', e.target.value)} />
           <input className="input" placeholder={t('Emoji (e.g. 🍛)')} value={form.emoji || ''} onChange={(e) => set('emoji', e.target.value)} />
           <input className="input" placeholder={t('Category (Main / Snacks / Drinks)')} value={form.category || ''} onChange={(e) => set('category', e.target.value)} />
-          <input className="input sm:col-span-2" placeholder="Description" value={form.description || ''} onChange={(e) => set('description', e.target.value)} />
+          <input className="input" type="number" min="0" placeholder={t('Stock quantity (optional — empty = unlimited)')} value={form.stock || ''} onChange={(e) => set('stock', e.target.value)} />
+          <input className="input" placeholder="Description" value={form.description || ''} onChange={(e) => set('description', e.target.value)} />
           <button className="btn-primary sm:col-span-2">{t('Add Item')}</button>
         </form>
       )}
@@ -223,15 +228,30 @@ export default function Canteen() {
             <h4 className="text-lg font-bold">{i.name}</h4>
             <p className="text-sm text-slate-600"><span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{i.category}</span>{i.description ? ` ${i.description}` : ''}</p>
             {i.soldOut && <p className="font-semibold text-red-600">{t('Sold out')}</p>}
-            {!isTeacher && !i.soldOut && (
+            {i.stock !== null && i.stock !== undefined && !i.soldOut && (
+              <p className="text-sm font-semibold text-teal-700">{t('Stock left: {count}', { count: i.stock })}</p>
+            )}
+            {isStudent && !i.soldOut && (
               <div className="flex items-center gap-2 pt-1">
                 <button className="btn-outline px-3" onClick={() => setCart((c) => ({ ...c, [i._id]: Math.max(0, (c[i._id] || 0) - 1) }))}>−</button>
                 <span className="w-8 text-center font-bold">{cart[i._id] || 0}</span>
-                <button className="btn-outline px-3" onClick={() => { setCartMeta((m) => ({ ...m, [i._id]: i })); setCart((c) => ({ ...c, [i._id]: (c[i._id] || 0) + 1 })); }}>+</button>
+                <button className="btn-outline px-3" disabled={i.stock !== null && i.stock !== undefined && (cart[i._id] || 0) >= i.stock}
+                  onClick={() => { setCartMeta((m) => ({ ...m, [i._id]: i })); setCart((c) => ({ ...c, [i._id]: (c[i._id] || 0) + 1 })); }}>+</button>
                 <span className="text-sm text-slate-500">{t('in cart')}</span>
               </div>
             )}
-            {isTeacher && (
+            {isManager && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <input className="input w-32" type="number" min="0"
+                  placeholder={t('Stock (empty = unlimited)')}
+                  value={stockInputs[i._id] ?? (i.stock ?? '')}
+                  onChange={(e) => setStockInputs((v) => ({ ...v, [i._id]: e.target.value }))} />
+                <button className="btn-outline" onClick={() => act(
+                  () => api.put(`/canteen/menu/${i._id}`, { stock: stockInputs[i._id] === '' || stockInputs[i._id] === undefined ? null : stockInputs[i._id] }),
+                  t('Stock saved.'))}>{t('Save stock')}</button>
+              </div>
+            )}
+            {isManager && (
               <div className="flex gap-2 pt-1">
                 <button className="btn-outline" onClick={() => act(() => api.put(`/canteen/menu/${i._id}`, { soldOut: !i.soldOut }), i.soldOut ? t('Back in stock.') : t('Marked sold out.'))}>
                   {i.soldOut ? t('Mark Available') : t('Mark Sold Out')}
@@ -245,19 +265,22 @@ export default function Canteen() {
       </div>
       <Pagination pagination={menuPagination} onPageChange={setMenuPage} />
 
-      {!isTeacher && cartLines.length > 0 && (
+      {isStudent && cartLines.length > 0 && (
         <div className="card space-y-3">
           <h3 className="text-xl font-bold">{t('Your cart')}</h3>
           {cartLines.map((i) => <p key={i._id}>{i.emoji} {i.name} × {cart[i._id]} — ৳{i.price * cart[i._id]}</p>)}
-          {deliveryFee > 0 && <p>{t('Delivery fee — ৳{fee}', { fee: deliveryFee })}</p>}
+          <p>{t('Subtotal: ৳{amount}', { amount: cartSubtotal })}</p>
+          {fulfilment === 'delivery'
+            ? <p>{t('Delivery charge: ৳{fee}', { fee: deliveryFee })}</p>
+            : <p>{t('Pickup: free (no delivery charge)')}</p>}
           <p className="text-lg font-bold">{t('Total: ৳{total}', { total: cartTotal })}</p>
 
           <div>
             <p className="mb-1 font-semibold">{t('How will you get it?')}</p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={fulfilment === 'pickup' ? 'btn-primary' : 'btn-outline'} onClick={() => setFulfilment('pickup')}>{t('🏃 Pickup from canteen')}</button>
+              <button type="button" className={fulfilment === 'pickup' ? 'btn-primary' : 'btn-outline'} onClick={() => setFulfilment('pickup')}>{t('🏃 Pickup from canteen (free)')}</button>
               <button type="button" className={fulfilment === 'delivery' ? 'btn-primary' : 'btn-outline'} onClick={() => setFulfilment('delivery')}>
-                🛵 Delivery to classroom / hostel{settings?.deliveryFee ? ` (+৳${settings.deliveryFee})` : ' (free)'}
+                {t('🛵 Delivery to classroom / hostel (+৳{fee} delivery charge)', { fee: settings?.deliveryFee ?? 20 })}
               </button>
             </div>
             {fulfilment === 'delivery' && (
@@ -293,7 +316,7 @@ export default function Canteen() {
       )}
 
       <div className="card space-y-3">
-        <h3 className="text-xl font-bold">{isTeacher ? t('All orders') : t('My orders')}</h3>
+        <h3 className="text-xl font-bold">{isManager ? t('All orders') : t('My orders')}</h3>
         {orders.length === 0 && <div className="empty-state">{t('🧾 No orders yet. Add food to the cart and order!')}</div>}
         {orders.map((o) => {
           const next = nextStatus(o);
@@ -304,10 +327,16 @@ export default function Canteen() {
                 <div className="min-w-56 flex-1">
                   <p className="font-medium">
                     {o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')} — <b>৳{o.total}</b>
-                    {o.deliveryFee > 0 && <span className="text-sm text-slate-500"> {t('(incl. ৳{fee} delivery)', { fee: o.deliveryFee })}</span>}
+                    <span className="block text-sm text-slate-500">
+                      {t('Items: ৳{amount}', { amount: o.subtotal ?? (o.total - (o.deliveryFee || 0)) })}
+                      {o.fulfilment === 'delivery'
+                        ? <> · {t('Delivery charge: ৳{fee}', { fee: o.deliveryFee || 0 })}</>
+                        : <> · {t('Pickup: free (no delivery charge)')}</>}
+                      {' '}· {t('Total: ৳{total}', { total: o.total })}
+                    </span>
                   </p>
                   <p className="text-sm text-slate-500">
-                    {isTeacher && o.studentId?.name ? `${o.studentId.name} · ` : ''}
+                    {isManager && o.studentId?.name ? `${o.studentId.name} · ` : ''}
                     {new Date(o.createdAt).toLocaleString()} · code <b>{o.pickupCode}</b>
                     {o.fulfilment === 'delivery'
                       ? <> · {t('🛵 Delivery to')} <b>{o.deliveryLocation}</b></>
@@ -322,13 +351,13 @@ export default function Canteen() {
                     <p className="mt-1 text-sm font-medium text-red-600">{o.paymentNote}</p>
                   )}
                 </div>
-                {!isTeacher && o.pickupQr && !['Completed', 'Delivered'].includes(o.status) && (
+                {!isManager && o.pickupQr && !['Completed', 'Delivered'].includes(o.status) && (
                   <div className="text-center">
                     <img src={o.pickupQr} alt={t('Pickup QR')} className="h-24 w-24" />
                     <p className="text-xs text-slate-500">{o.fulfilment === 'delivery' ? t('Show to rider') : t('Show at canteen')}</p>
                   </div>
                 )}
-                {isTeacher && (
+                {isManager && (
                   <div className="flex flex-wrap gap-2">
                     {o.paymentStatus === 'pending_verification' && (
                       <>
@@ -352,7 +381,7 @@ export default function Canteen() {
                     )}
                   </div>
                 )}
-                {!isTeacher && ['Completed', 'Delivered'].includes(o.status) && !o.rating && (
+                {!isManager && ['Completed', 'Delivered'].includes(o.status) && !o.rating && (
                   <div className="flex items-center gap-1">
                     <span className="text-sm">{t('Rate:')}</span>
                     {[1, 2, 3, 4, 5].map((r) => (
@@ -362,7 +391,7 @@ export default function Canteen() {
                 )}
               </div>
 
-              {!isTeacher && o.paymentMethod !== 'cash' && o.paymentStatus !== 'paid' && (
+              {!isManager && o.paymentMethod !== 'cash' && o.paymentStatus !== 'paid' && (
                 <div className="space-y-2">
                   {o.paymentQr && paymentQrBlock({
                     paymentQr: o.paymentQr, paymentMethod: o.paymentMethod, number: o.paymentNumber,
@@ -383,7 +412,7 @@ export default function Canteen() {
                   )}
                 </div>
               )}
-              {!isTeacher && o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid' && (
+              {!isManager && o.paymentMethod === 'cash' && o.paymentStatus === 'unpaid' && (
                 <p className="text-sm text-slate-600">
                   💵 {o.fulfilment === 'delivery' ? 'Cash on Delivery — pay ৳' + o.total + ' to the rider when your food arrives.' : 'Pay ৳' + o.total + ' cash at the counter when you pick up.'}
                 </p>
