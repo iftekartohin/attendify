@@ -8,10 +8,17 @@ const { verifyGoogleIdToken } = require('../utils/googleAuth');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
 
-// POST /api/auth/register  (students only — role from the request is ignored)
+// POST /api/auth/register
+// Open role-choice registration (demo choice): choosing Teacher, Student
+// or Canteen Manager creates that active account immediately with the
+// person's own ID/email/password.
 const registerStudent = async (req, res, next) => {
   try {
-    const { name, email, password, studentId } = req.body || {};
+    const { name, email, password, studentId, teacherId, managerId } = req.body || {};
+    const requested = req.body && req.body.role !== undefined ? req.body.role : 'student';
+    if (!['teacher', 'student', 'canteen'].includes(requested)) {
+      return res.status(400).json({ message: 'Role must be teacher, student or canteen.' });
+    }
     if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
       return res.status(400).json({ message: 'Name, email and password are required.' });
     }
@@ -23,11 +30,20 @@ const registerStudent = async (req, res, next) => {
     if (exists) return res.status(409).json({ message: 'An account with this email already exists.' });
 
     const passwordHash = await bcrypt.hash(String(password), 10);
+    const cleanId = (v) => (typeof v === 'string' ? v.trim().slice(0, 30) : '');
     const user = await User.create({
-      name: name.trim(), email: email.trim(), passwordHash, role: 'student',
-      studentId: typeof studentId === 'string' ? studentId.trim().slice(0, 30) : '',
+      name: name.trim(), email: email.trim(), passwordHash, role: requested,
+      requestedRole: null,
+      approvalStatus: 'approved',
+      studentId: requested === 'student' ? cleanId(studentId) : '',
+      teacherId: requested === 'teacher' ? cleanId(teacherId || studentId) : '',
+      managerId: requested === 'canteen' ? cleanId(managerId || studentId) : '',
     });
-    return res.status(201).json({ token: generateJwt(user), user: user.toSafeObject() });
+    return res.status(201).json({
+      token: generateJwt(user),
+      user: user.toSafeObject(),
+      message: 'Account created.',
+    });
   } catch (error) { next(error); }
 };
 
@@ -92,9 +108,11 @@ const getMe = (req, res) => res.json({ user: req.user.toSafeObject() });
 // PUT /api/auth/profile - edit own profile (name, student ID, semester, section, photo)
 const updateProfile = async (req, res, next) => {
   try {
-    const { name, studentId, semester, section, photo } = req.body || {};
+    const { name, studentId, teacherId, managerId, semester, section, photo } = req.body || {};
     if (name) req.user.name = String(name).trim();
-    if (studentId !== undefined) req.user.studentId = String(studentId).trim();
+    if (studentId !== undefined) req.user.studentId = String(studentId).trim().slice(0, 30);
+    if (teacherId !== undefined) req.user.teacherId = String(teacherId).trim().slice(0, 30);
+    if (managerId !== undefined) req.user.managerId = String(managerId).trim().slice(0, 30);
     if (semester !== undefined) req.user.semester = String(semester).trim();
     if (section !== undefined) req.user.section = String(section).trim();
     if (photo !== undefined) {
@@ -169,7 +187,7 @@ const idCard = async (req, res, next) => {
   try {
     const payload = JSON.stringify({
       app: 'Attendify', id: String(req.user._id), name: req.user.name,
-      email: req.user.email, role: req.user.role, studentId: req.user.studentId || '',
+      email: req.user.email, role: req.user.role, studentId: req.user.studentId || '', teacherId: req.user.teacherId || '', managerId: req.user.managerId || '',
     });
     const qrCode = await QRCode.toDataURL(payload, { width: 240, margin: 2 });
     return res.json({ user: req.user.toSafeObject(), qrCode });

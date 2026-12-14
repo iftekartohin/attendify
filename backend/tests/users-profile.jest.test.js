@@ -81,9 +81,9 @@ describe('manage users: teacher-only role promotion', () => {
   });
 
   test('registered user promoted student -> teacher -> canteen -> student, keeps own login', async () => {
-    // Real teacher registers with own Gmail + own password (starts student).
+    // Registered as student first; Manage Users promotion still works.
     const reg = await api.post('/api/auth/register')
-      .send({ name: 'Real Teacher', email: 'real.teacher@gmail.com', password: 'ownpass123' });
+      .send({ name: 'Real Teacher', email: 'real.teacher@gmail.com', password: 'ownpass123', role: 'student' });
     expect(reg.body.user.role).toBe('student');
     const id = reg.body.user._id;
 

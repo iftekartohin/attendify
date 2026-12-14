@@ -18,7 +18,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (user) setForm({
-      name: user.name || '', studentId: user.studentId || '',
+      name: user.name || '', studentId: user.studentId || '', teacherId: user.teacherId || '', managerId: user.managerId || '',
       semester: user.semester || '', section: user.section || '', photo: user.photo || '',
     });
     api.get('/auth/id-card').then(({ data }) => setQrCode(data.qrCode)).catch(() => {});
@@ -111,9 +111,19 @@ export default function Profile() {
             </p>
           )}
           <div className="grid grid-cols-3 gap-2">
-            <label className="text-sm font-medium">{t('Student ID')}
-              <input className="input mt-1" placeholder="C241073" required={user?.role === 'student'} value={form.studentId || ''} onChange={(e) => set('studentId', e.target.value)} />
-            </label>
+            {user?.role === 'teacher' ? (
+              <label className="text-sm font-medium">{t('Teacher ID')}
+                <input className="input mt-1" placeholder="T-101" required value={form.teacherId || ''} onChange={(e) => set('teacherId', e.target.value)} />
+              </label>
+            ) : user?.role === 'canteen' ? (
+              <label className="text-sm font-medium">{t('Manager ID')}
+                <input className="input mt-1" placeholder="CM-01" value={form.managerId || ''} onChange={(e) => set('managerId', e.target.value)} />
+              </label>
+            ) : (
+              <label className="text-sm font-medium">{t('Student ID')}
+                <input className="input mt-1" placeholder="C241073" required value={form.studentId || ''} onChange={(e) => set('studentId', e.target.value)} />
+              </label>
+            )}
             <label className="text-sm font-medium">{t('Semester')}
               <input className="input mt-1" placeholder="5th" value={form.semester || ''} onChange={(e) => set('semester', e.target.value)} />
             </label>
@@ -138,13 +148,13 @@ export default function Profile() {
               <div className="text-sm">
                 <p className="text-lg font-bold leading-tight">{form.name}</p>
                 <p className="text-blue-100">{user?.email}</p>
-                <p>ID: {form.studentId || '—'}</p>
+                <p>{t(user?.role === 'teacher' ? 'Teacher ID' : user?.role === 'canteen' ? 'Manager ID' : 'Student ID')}: {(user?.role === 'teacher' ? form.teacherId : user?.role === 'canteen' ? form.managerId : form.studentId) || '—'}</p>
                 {(form.semester || form.section) && <p>{form.semester} semester{form.section ? ` · Section ${form.section}` : ''}</p>}
               </div>
             </div>
             {qrCode && <img src={qrCode} alt={t('ID QR code')} className="mx-auto mt-4 h-36 w-36 rounded-lg bg-white p-1" />}
           </div>
-          <p className="mt-3 text-center text-sm text-slate-500">{t('Show this QR code as your digital student ID.')}</p>
+          <p className="mt-3 text-center text-sm text-slate-500">{t('Show this QR code as your digital ID.')}</p>
         </div>
       </div>
 

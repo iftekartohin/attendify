@@ -132,8 +132,8 @@ export default function Login() {
             <input className="input" type="password" required placeholder={t('Your password')} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
           <button className="btn-primary w-full" disabled={busy}>{busy ? <><span className="spinner" aria-hidden /> {t('Logging in…')}</> : t('Login →')}</button>
           <GoogleSignInButton onError={setError} />
-          <p className="text-center text-sm text-slate-600">{t('New student?')} <Link className="font-semibold text-blue-700" to="/register">{t('Register here')}</Link></p>
-          <p className="text-center text-xs leading-relaxed text-slate-400">{t('New registration is for students only. Teacher and canteen manager access is given after approval.')}</p>
+          <p className="text-center text-sm text-slate-600">{t('New to Attendify?')} <Link className="font-semibold text-blue-700" to="/register">{t('Register here')}</Link></p>
+          <p className="text-center text-xs leading-relaxed text-slate-400">{t('Teacher, student and canteen manager can all register directly with their own ID, email and password.')}</p>
         </div>
       </form>
     </div>

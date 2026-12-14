@@ -83,11 +83,9 @@ export default function DashboardLayout() {
           </div>
           <div className="mt-3 space-y-1 border-t border-white/10 pt-2.5 text-xs leading-relaxed text-blue-100">
             <p className="break-all"><span aria-hidden>✉️</span> {user?.email}</p>
-            {user?.role === 'student' && (
-              <p className="font-semibold text-amber-200">
-                <span aria-hidden>🪪</span> {t('Student ID')}: {user?.studentId || '—'}
-              </p>
-            )}
+            <p className="font-semibold text-amber-200">
+              <span aria-hidden>🪪</span> {t(user?.role === 'teacher' ? 'Teacher ID' : user?.role === 'canteen' ? 'Manager ID' : 'Student ID')}: {(user?.role === 'teacher' ? user?.teacherId : user?.role === 'canteen' ? user?.managerId : user?.studentId) || '—'}
+            </p>
           </div>
         </div>
 

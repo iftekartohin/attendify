@@ -37,9 +37,9 @@ const mongoose = require('mongoose');
     await User.create({ name: 'Test Teacher', email: 'teacher@test.com', passwordHash: await bcrypt.hash('teacher123', 10), role: 'teacher' });
     await User.create({ name: 'Other Teacher', email: 'other@test.com', passwordHash: await bcrypt.hash('teacher123', 10), role: 'teacher' });
 
-    // Student tries to register as teacher -> must become student
-    let r = await call('POST', '/auth/register', { name: 'Student One', email: 's1@test.com', password: 'student123', role: 'teacher' });
-    check('student register, role forced to student', r.status === 201 && r.data.user.role === 'student');
+    // Direct role-choice registration (demo/open registration choice)
+    let r = await call('POST', '/auth/register', { name: 'Student One', email: 's1@test.com', password: 'student123', role: 'student' });
+    check('student register active immediately', r.status === 201 && r.data.user.role === 'student');
     const studentToken = r.data.token;
     const studentId = r.data.user.id;
 

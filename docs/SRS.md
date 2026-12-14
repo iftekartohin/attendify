@@ -86,14 +86,14 @@ an admin/super-user role (teacher accounts are created by a secure script).
 ## 3. Users and roles
 | Role | Description | Account creation |
 |---|---|---|
-| Teacher | Owns courses; runs QR sessions; publishes classroom content; manages library/events; canteen customer (orders food, no management access) | **Cannot self-register** — created only by `backend/scripts/createTeacher.js` (or demo seed) |
-| Canteen Manager | Manages only the canteen: menu, orders/status, payment settings + TrxID/cash verification, sales. No course/attendance/classroom access | **Cannot self-register** — created only by `backend/scripts/createCanteenManager.js` (or demo seed) |
-| Student | Enrolls in courses; marks attendance; uses classroom, campus and canteen services | Self-registration (role is forced to `student` by the server) |
+| Teacher | Owns courses; runs QR sessions; publishes classroom content; manages library/events; canteen customer (orders food, no management access) | Direct self-registration with own Teacher ID/email/password, active immediately (open/demo choice); script/seed also available |
+| Canteen Manager | Manages only the canteen: menu, orders/status, payment settings + TrxID/cash verification, sales. No course/attendance/classroom access | Direct self-registration with own email/password (optional Manager ID), active immediately; script/seed also available |
+| Student | Enrolls in courses; marks attendance; uses classroom, campus and canteen services | Direct self-registration with Student ID/email/password |
 
 ## 4. Functional Requirements
 
 ### 4.1 Authentication and profile
-- **FR-01** A student shall register with name, email, and password; the server shall force the role to `student` even if another role is submitted.
+- **FR-01** A user shall choose Teacher, Student or Canteen Manager at registration and register with their own ID (Teacher ID / Student ID / optional Manager ID), email and password; the chosen role account shall be active immediately with no approval waiting (open/demo registration choice). Invalid roles shall be rejected.
 - **FR-02** Teacher and student shall log in with email + password and receive a JWT; passwords shall be stored only as bcrypt hashes.
 - **FR-03** Protected pages and APIs shall require a valid JWT and enforce role-based authorization (teacher-only / student-only / own-data-only).
 - **FR-04** A logged-in user shall view and edit their profile (name, student ID, semester, section, photo) and view a digital ID card with a QR code.
@@ -104,7 +104,7 @@ an admin/super-user role (teacher accounts are created by a secure script).
 - **FR-07** A student shall browse available courses, enroll, and unenroll; duplicate enrollment shall be rejected (enforced by a unique index).
 - **FR-08** A teacher shall view the enrolled-student list of their own course.
 - **FR-08a** Each course shall have a unique 6-character join code (unambiguous alphabet). The owning teacher shall see/copy it and may regenerate it (old code stops working); a student shall join by entering the code (duplicate join rejected, invalid code rejected, attempts rate-limited). The join code shall never appear in student-facing course lists, and joining shall reveal only course title/code and teacher name.
-- **FR-08b** Any user shall change their own email/password from Profile with current-password confirmation, staying logged in. A teacher shall manage users (search, paginated list) and promote/demote registered users between student/teacher/canteen manager, but shall not change their own role — so a real teacher/manager registers with their own email/password and is then promoted, keeping their own credentials.
+- **FR-08b** Any user shall change their own email/password from Profile with current-password confirmation, staying logged in. A teacher shall manage users (search, paginated list) and promote/demote registered users between student/teacher/canteen manager, but shall not change their own role — as a correction tool; direct registration already creates the chosen role.
 
 ### 4.3 QR attendance (core)
 - **FR-09** A teacher shall start **one attendance session per class day** for their course, selecting **"Periods today"** = 1, 2, or 3 (the session's `periodCount` weight), with an expiry time, and stop it early. The value shall be auto-suggested from the course's weekly schedule pattern for that weekday (e.g. Sunday → 2, Tuesday → 1) and the teacher may change it (e.g. to 3 when all periods are held in one day). There is **no separate session or scan per period**.

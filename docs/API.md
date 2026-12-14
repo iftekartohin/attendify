@@ -129,7 +129,7 @@ Auth column: — = public, 🔑 = any logged-in user, T = teacher, S = student.
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/health` | — | `{ status: "ok", app: "Attendify API" }` |
-| POST | `/auth/register` | — | Register student. Body `{ name, email, password }` → 201 `{ token, user }` |
+| POST | `/auth/register` | — | Direct role-choice register. Body `{ name, email, password, role, studentId?, teacherId?, managerId? }` → 201 `{ token, user }` |
 | POST | `/auth/login` | — | Body `{ email, password }` → `{ token, user }` |
 | GET | `/auth/me` | 🔑 | Current user |
 | PUT | `/auth/profile` | 🔑 | Body `{ name?, studentId?, semester?, section?, photo? (data:image/… ≤ ~700KB) }` |

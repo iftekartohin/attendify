@@ -155,7 +155,7 @@ export default function Canteen() {
         </h2>
         <p className="mt-1 text-teal-100">
           {isManager
-            ? `${t('Canteen Management')} · ${user?.email}`
+            ? `${t('Canteen Management')} · ${t('Manager ID')}: ${user?.managerId || '—'} · ${user?.email}`
             : t('Pre-order, pay Cash on Delivery or bKash/Nagad QR — no waiting in line.')}
         </p>
       </div>

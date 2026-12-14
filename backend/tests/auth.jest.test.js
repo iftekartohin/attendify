@@ -21,14 +21,33 @@ describe('auth: register', () => {
     expect(withId.body.user.studentId).toBe('C241099');
   });
 
-  test('role in request body is ignored (cannot self-register as teacher or canteen manager)', async () => {
+  test('direct role-choice registration: teacher and canteen are active immediately with own ID', async () => {
+    const teacher = await api.post('/api/auth/register')
+      .send({ name: 'Direct Teacher', email: 'direct.teacher@test.com', password: 'teacher123', role: 'teacher', teacherId: ' T-777 ' });
+    expect(teacher.status).toBe(201);
+    expect(teacher.body.user.role).toBe('teacher');
+    expect(teacher.body.user.teacherId).toBe('T-777');
+    expect(teacher.body.user.approvalStatus).toBe('approved');
+    // Immediately usable as teacher (Manage Users is teacher-only).
+    expect((await api.get('/api/users').set(auth(teacher.body.token))).status).toBe(200);
+    const login = await api.post('/api/auth/login')
+      .send({ email: 'direct.teacher@test.com', password: 'teacher123' });
+    expect(login.body.user.role).toBe('teacher');
+
+    const canteen = await api.post('/api/auth/register')
+      .send({ name: 'Direct Canteen', email: 'direct.canteen@test.com', password: 'canteen123', role: 'canteen', managerId: 'CM-07' });
+    expect(canteen.status).toBe(201);
+    expect(canteen.body.user.role).toBe('canteen');
+    expect(canteen.body.user.managerId).toBe('CM-07');
+    const canteenLogin = await api.post('/api/auth/login')
+      .send({ email: 'direct.canteen@test.com', password: 'canteen123' });
+    expect(canteenLogin.body.user.role).toBe('canteen');
+  });
+
+  test('invalid registration role is rejected with 400', async () => {
     const res = await api.post('/api/auth/register')
-      .send({ name: 'Sneaky', email: 'sneaky@test.com', password: 'student123', role: 'teacher' });
-    expect(res.status).toBe(201);
-    expect(res.body.user.role).toBe('student');
-    const sneaky2 = await api.post('/api/auth/register')
-      .send({ name: 'Sneaky2', email: 'sneaky2@test.com', password: 'student123', role: 'canteen' });
-    expect(sneaky2.body.user.role).toBe('student');
+      .send({ name: 'Admin Wannabe', email: 'admin@test.com', password: 'student123', role: 'admin' });
+    expect(res.status).toBe(400);
   });
 
   test('duplicate email is rejected with 409', async () => {

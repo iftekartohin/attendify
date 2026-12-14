@@ -7,9 +7,8 @@ import { useLanguage } from '../context/LanguageContext';
 
 const ROLES = ['student', 'teacher', 'canteen'];
 
-// Teacher-only: a real teacher / canteen manager first registers with
-// their own email + own password (as a student), then a teacher promotes
-// them here. They keep their own email/password; only the role changes.
+// Teacher-only: everyone registers directly in their chosen role with
+// their own ID/email/password; a teacher can still promote/demote here.
 export default function ManageUsers() {
   const { t } = useLanguage();
   const { user: me } = useAuth();
@@ -55,7 +54,7 @@ export default function ManageUsers() {
       <div>
         <h2 className="text-3xl font-bold text-blue-900">{t('Manage Users')}</h2>
         <p className="mt-1 text-sm text-slate-500">
-          {t('A teacher or canteen manager first registers with their own email and password, then you promote them here. They keep their own email and password.')}
+          {t('Everyone registers directly with their own ID, email and password. Change a role here if needed.')}
         </p>
       </div>
       <Alert>{error}</Alert><Alert type="success">{message}</Alert>
@@ -83,6 +82,11 @@ export default function ManageUsers() {
                     {u.name} {isSelf && <span className="text-xs font-medium text-slate-400">({t('You')})</span>}
                   </p>
                   <p className="truncate text-sm text-slate-500">{u.email}</p>
+                  {(u.studentId || u.teacherId || u.managerId) && (
+                    <p className="truncate text-xs font-semibold text-teal-700">
+                      🪪 {t(u.role === 'teacher' ? 'Teacher ID' : u.role === 'canteen' ? 'Manager ID' : 'Student ID')}: {u.teacherId || u.managerId || u.studentId}
+                    </p>
+                  )}
                 </div>
                 <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold capitalize text-teal-700 ring-1 ring-teal-100">
                   {t(u.role)}

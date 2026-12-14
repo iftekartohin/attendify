@@ -37,13 +37,12 @@ Separate code packages per member: `attendify-tohin-frontend.zip`,
   defaults to English. UI text across all pages is translated
   (`frontend/src/i18n/translations.js`); user-entered content (course names,
   notices, menu items) stays as entered.
-- Student registration/login; teacher login (teachers can **not** self-register)
+- **Direct role-choice registration** — Teacher, Student and Canteen Manager each register with their own ID/email/password and enter immediately in that role (open/demo registration choice; no approval waiting)
 - **Continue with Google** (optional, needs `GOOGLE_CLIENT_ID` + `VITE_GOOGLE_CLIENT_ID`): new Gmail = student account; existing teacher/canteen/student Gmail keeps its role. See `docs/DEPLOYMENT.md`.
-- **Own email / own password** — any user can change their email and password
-  from Profile (current password required, stays logged in). A real teacher /
-  canteen manager registers with their own Gmail + own password (starts as
-  student), then a teacher promotes them in **Manage Users** (teacher-only;
-  search + role change, cannot change own role). Many students and many
+- **Own ID / own email / own password** — teacher registers with Teacher ID,
+  student with Student ID, canteen manager with optional Manager ID. Any user
+  can change email/password from Profile. **Manage Users** (teacher-only)
+  can still promote/demote accounts if needed. Many students and many
   teachers are supported; roles stay separate.
 - **Course join code** — every course has a 6-character join code (teacher
   sees it in My Courses with Copy / New code; regenerating kills the old
@@ -185,8 +184,9 @@ node scripts/createCanteenManager.js "Canteen Manager" canteen@example.com "Stro
 Demo accounts (seeded when `SEED_DEMO=true`): teacher
 `teacher@attendify.demo` / `Teacher123`, student
 `student@attendify.demo` / `Student123`, canteen manager
-`canteen@attendify.demo` / `Canteen123`. Public registration always
-creates a student — teacher/canteen accounts cannot self-register.
+`canteen@attendify.demo` / `Canteen123`. Public registration is open by
+role choice for the demo: Teacher/Student/Canteen accounts are active
+immediately (no approval step).
 
 ### 4. Frontend (new terminal)
 ```bash
@@ -211,8 +211,8 @@ npm run dev              # http://localhost:5173
 ## API Summary
 | Method | Endpoint | Who |
 |---|---|---|
-| POST | `/api/auth/register` | student (role forced) |
-| POST | `/api/auth/login` | teacher + student |
+| POST | `/api/auth/register` | public role choice: teacher/student/canteen, active immediately |
+| POST | `/api/auth/login` | teacher + student + canteen |
 | POST | `/api/auth/google` | Google ID token → login (new Gmail = student) |
 | GET | `/api/auth/me` | logged-in user |
 | PUT | `/api/auth/email`, `/api/auth/password` | own account (current password required) |

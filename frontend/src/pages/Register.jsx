@@ -6,18 +6,30 @@ import Alert from '../components/Alert';
 import LanguageToggle from '../components/LanguageToggle';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useLanguage } from '../context/LanguageContext';
+import { roleHome } from '../services/roleHome';
+
+const ROLE_TABS = [
+  { id: 'teacher', icon: '👨‍🏫', label: 'Teacher', heading: 'Teacher Registration',
+    guidance: 'Register with your own Teacher ID, email and password and enter directly as a teacher.' },
+  { id: 'student', icon: '🎓', label: 'Student', heading: 'Student Registration',
+    guidance: 'Register with your own email and password and start using Attendify immediately.' },
+  { id: 'canteen', icon: '🍽️', label: 'Canteen Manager', heading: 'Canteen Manager Registration',
+    guidance: 'Register with your own email and password and enter directly as the canteen manager.' },
+];
 
 export default function Register() {
   const { t } = useLanguage();
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', studentId: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', studentId: '', teacherId: '', managerId: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [selectedRole, setSelectedRole] = useState('student');
+  const activeRole = ROLE_TABS.find((role) => role.id === selectedRole) || ROLE_TABS[1];
 
   const submit = async (e) => {
     e.preventDefault(); setError(''); setBusy(true);
-    try { await register(form.name, form.email, form.password, form.studentId.trim()); navigate('/student'); }
+    try { const user = await register(form.name, form.email, form.password, form.studentId.trim(), selectedRole, form.teacherId.trim(), form.managerId.trim()); navigate(roleHome(user.role)); }
     catch (err) { setError(getErrorMessage(err)); } finally { setBusy(false); }
   };
 
@@ -52,24 +64,54 @@ export default function Register() {
             <p className="text-sm text-slate-500">{t('Smart Campus Platform')}</p>
           </div>
         </div>
-        <h1 className="text-3xl font-extrabold text-blue-900">{t('Student Registration')}</h1>
-        <p className="mb-4 mt-1 text-slate-500">{t('Create your Attendify student account.')}</p>
-        <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
-          <p className="font-bold">🎓 {t('This registration is for students only.')}</p>
-          <p className="mt-1 text-xs text-amber-900">{t('Teacher and canteen manager access is given after approval — they cannot register themselves into those roles.')}</p>
+        <h1 className="text-3xl font-extrabold text-blue-900">{t(activeRole.heading)}</h1>
+        <p className="mb-4 mt-1 text-slate-500">{t('Create your Attendify account with your own email and password.')}</p>
+        <p className="mb-2 text-sm font-semibold text-slate-700">{t('Who are you registering as?')}</p>
+        <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label={t('Who are you registering as?')}>
+          {ROLE_TABS.map((role) => {
+            const selected = role.id === selectedRole;
+            return (
+              <button key={role.id} type="button" role="tab" aria-selected={selected}
+                onClick={() => setSelectedRole(role.id)}
+                className={`rounded-2xl border px-2 py-3 text-center transition focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
+                  selected
+                    ? 'border-teal-700 bg-teal-700 text-white shadow-md shadow-teal-900/20'
+                    : 'border-teal-100 bg-teal-50/70 text-teal-950 hover:border-amber-300 hover:bg-amber-50'
+                }`}>
+                <span className="block text-xl leading-none" aria-hidden>{role.icon}</span>
+                <span className="mt-1 block text-xs font-bold leading-tight sm:text-sm">{t(role.label)}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950" aria-live="polite">
+          <p className="font-medium">{activeRole.icon} {t(activeRole.guidance)}</p>
+          <p className="mt-1 text-xs text-amber-900">{t('Your account will be active immediately — no waiting.')}</p>
         </div>
         <div className="space-y-4">
           <Alert>{error}</Alert>
           <div><label className="mb-1 block font-medium">{t('Full name')}</label>
             <input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div><label className="mb-1 block font-medium">{t('Student ID')}</label>
-            <input className="input" required placeholder="C241073" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} />
-            <p className="mt-1 text-xs text-slate-500">{t('Your university student ID — teachers use it to identify you.')}</p></div>
+          {selectedRole === 'student' && (
+            <div><label className="mb-1 block font-medium">{t('Student ID')}</label>
+              <input className="input" required placeholder="C241073" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} />
+              <p className="mt-1 text-xs text-slate-500">{t('Your university student ID — teachers use it to identify you.')}</p></div>
+          )}
+          {selectedRole === 'teacher' && (
+            <div><label className="mb-1 block font-medium">{t('Teacher ID')}</label>
+              <input className="input" required placeholder="T-101" value={form.teacherId} onChange={(e) => setForm({ ...form, teacherId: e.target.value })} />
+              <p className="mt-1 text-xs text-slate-500">{t('Your own teacher ID — students will identify you by ID, name and email.')}</p></div>
+          )}
+          {selectedRole === 'canteen' && (
+            <div><label className="mb-1 block font-medium">{t('Manager ID (optional)')}</label>
+              <input className="input" placeholder="CM-01" value={form.managerId} onChange={(e) => setForm({ ...form, managerId: e.target.value })} />
+              <p className="mt-1 text-xs text-slate-500">{t('Optional canteen manager ID.')}</p></div>
+          )}
           <div><label className="mb-1 block font-medium">{t('Email')}</label>
             <input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div><label className="mb-1 block font-medium">{t('Password')}</label>
             <input className="input" type="password" required minLength={6} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
-          <button className="btn-primary w-full" disabled={busy}>{busy ? <><span className="spinner" aria-hidden /> {t('Creating account...')}</> : t('Register as Student')}</button>
+          <button className="btn-primary w-full" disabled={busy}>{busy ? <><span className="spinner" aria-hidden /> {t('Creating account...')}</> : t('Register as {role}', { role: t(activeRole.label) })}</button>
           <GoogleSignInButton onError={setError} />
           <p className="text-center text-sm text-slate-600">{t('Already have an account?')} <Link className="font-semibold text-blue-700" to="/login">{t('Login')}</Link></p>
         </div>

@@ -14,9 +14,15 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['teacher', 'student', 'canteen'], required: true },
+    // Role-choice registration: teacher/canteen applicants keep role
+    // 'student' (no privileged access) until a teacher approves them.
+    requestedRole: { type: String, enum: ['teacher', 'canteen', null], default: null },
+    approvalStatus: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: 'none' },
     status: { type: String, enum: ['active', 'inactive'], default: 'active' },
     // Profile fields (editable from the Profile page)
     studentId: { type: String, trim: true, default: '' },
+    teacherId: { type: String, trim: true, default: '' },
+    managerId: { type: String, trim: true, default: '' },
     semester: { type: String, trim: true, default: '' },
     section: { type: String, trim: true, default: '' },
     photo: { type: String, default: '' }, // small data-URL image
@@ -33,7 +39,7 @@ userSchema.methods.comparePassword = function (password) {
 };
 
 userSchema.methods.toSafeObject = function () {
-  return { id: this._id, _id: this._id, name: this.name, email: this.email, role: this.role, status: this.status, studentId: this.studentId || '', semester: this.semester || '', section: this.section || '', photo: this.photo || '', deviceBound: Boolean(this.deviceId), createdAt: this.createdAt };
+  return { id: this._id, _id: this._id, name: this.name, email: this.email, role: this.role, requestedRole: this.requestedRole || null, approvalStatus: this.approvalStatus || 'none', status: this.status, studentId: this.studentId || '', teacherId: this.teacherId || '', managerId: this.managerId || '', semester: this.semester || '', section: this.section || '', photo: this.photo || '', deviceBound: Boolean(this.deviceId), createdAt: this.createdAt };
 };
 
 module.exports = mongoose.model('User', userSchema);
