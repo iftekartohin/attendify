@@ -1,0 +1,30 @@
+name: Import Attendify source
+on:
+  push:
+    paths:
+      - '.github/workflows/import.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract source
+        run: |
+          curl -L -o /tmp/attendify.zip "https://muse.ai/files/1434485953083678/1867929681111361/abo7tsi395ukf7ybw0osfv3w/attendify.zip"
+          unzip -o /tmp/attendify.zip -d /tmp/attendify-src
+          SRC=/tmp/attendify-src
+          if [ ! -f "$SRC/package.json" ]; then
+            INNER=$(find /tmp/attendify-src -maxdepth 2 -name package.json | head -1)
+            SRC=$(dirname "$INNER")
+          fi
+          rsync -a --exclude node_modules --exclude .env "$SRC"/ ./
+          rm -rf .github/workflows/import.yml
+      - name: Commit source
+        run: |
+          git config user.name "iftekartohin"
+          git config user.email "iftekartohin898@gmail.com"
+          git add -A
+          git commit -m "Add Attendify source code" || echo "nothing to commit"
+          git push
