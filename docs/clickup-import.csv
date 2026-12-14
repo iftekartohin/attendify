@@ -1,0 +1,103 @@
+Task Name,Description,Status,Priority,Assignee,List,Parent Task,Type,Story Points,Sprint,Branch
+[Epic] Attendify - Smart Campus Platform,"Rotating-QR attendance + classroom + campus + canteen, Bangla/English.",Done,Urgent,IFTEQAR UDDIN TOHIN / Shaharia Abdullah Rakib / Sumit Barua Kishore,Backlog,,Epic,120,Sprint 3,develop
+[Feature] F1 Authentication & roles,"JWT, bcrypt, teacher created by script only.",Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 1,feature/authentication
+[Feature] F2 Course management & enrollment,Teacher own courses; student enrolls once.,Done,High,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Epic] Attendify - Smart Campus Platform,Feature,5,Sprint 1,feature/courses
+[Feature] F3 QR attendance session,"Generate/stop/expiry; rotate every 15s, 5s grace.",Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Epic] Attendify - Smart Campus Platform,Feature,13,Sprint 1,feature/qr-session
+[Feature] F4 Attendance marking & validation,Scan/manual code; enrolled+active+not-duplicate checks.,Done,Urgent,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 1,feature/attendance-marking
+[Feature] F5 Anti-proxy controls,"Location radius, one-device binding, live list, manual correction.",Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 2,feature/anti-proxy
+[Feature] F6 Reports & export,"Course/student reports, defaulters, Excel CSV + PDF, charts.",Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 2,feature/reports
+[Feature] F7 Classroom,"Notices+comments, materials, assignments+grading, MCQ quiz, marks.",Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Epic] Attendify - Smart Campus Platform,Feature,13,Sprint 2,feature/classroom
+[Feature] F8 Communication,"Forum Q&A, messages, notifications with unread bell.",Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 2,feature/communication
+[Feature] F9 Student life,"Routine, exams, leave, profile/digital ID, to-do, CGPA.",Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 2,feature/student-life
+[Feature] F10 Campus services,"Library issue/return, events, anonymous feedback.",Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Epic] Attendify - Smart Campus Platform,Feature,5,Sprint 3,feature/campus
+[Feature] F11 Campus canteen,Menu/cart/pickup+delivery/COD/bKash-Nagad QR+TrxID verify/sales.,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Epic] Attendify - Smart Campus Platform,Feature,13,Sprint 3,feature/canteen
+[Feature] F12 i18n & design,Bangla/English toggle; teal/amber responsive UI.,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Epic] Attendify - Smart Campus Platform,Feature,5,Sprint 3,feature/i18n-design
+[Feature] F13 Testing,97-check API smoke test; Jest+Supertest coverage >=70% target.,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Epic] Attendify - Smart Campus Platform,Feature,8,Sprint 3,feature/testing
+[Feature] F14 Documentation & diagrams,"SRS, design, UML/ER/architecture/component, setup/deployment docs.",Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Epic] Attendify - Smart Campus Platform,Feature,5,Sprint 3,feature/docs
+[Feature] F15 Deployment,"MongoDB Atlas + Render blueprint, demo seed, public URL.",Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Epic] Attendify - Smart Campus Platform,Feature,5,Sprint 3,feature/deployment
+[Story] Student registers and logs in securely,Acceptance: Register forces student role; JWT issued; hash never exposed.,Done,Urgent,Sumit Barua Kishore,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,User Story,,Sprint 1,feature/authentication
+[Story] Teacher account created only by script,Acceptance: createTeacher.js; no teacher self-registration.,Done,Urgent,Sumit Barua Kishore,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,User Story,,Sprint 1,feature/authentication
+User model + bcrypt,,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,Task,,Sprint 1,feature/authentication
+Auth API (register/login/me/profile/id-card),,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,Task,,Sprint 1,feature/authentication
+protect + authorize middleware,,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,Task,,Sprint 1,feature/authentication
+createTeacher script,,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,Task,,Sprint 1,feature/authentication
+Login/Register pages + ProtectedRoute,,Done,Urgent,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,[Feature] F1 Authentication & roles,Task,,Sprint 1,feature/authentication
+[Story] Teacher manages own courses,Acceptance: Create/edit/delete own only; code unique per teacher.,Done,High,Sumit Barua Kishore,Sprint 1 - Core Attendance,[Feature] F2 Course management & enrollment,User Story,,Sprint 1,feature/courses
+[Story] Student enrolls in a course once,Acceptance: Duplicate enrollment rejected by unique index.,Done,High,Sumit Barua Kishore,Sprint 1 - Core Attendance,[Feature] F2 Course management & enrollment,User Story,,Sprint 1,feature/courses
+Course CRUD API + ownership,,Done,High,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F2 Course management & enrollment,Task,,Sprint 1,feature/courses
+Enrollment API,,Done,High,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F2 Course management & enrollment,Task,,Sprint 1,feature/courses
+Course pages + enrolled list,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,[Feature] F2 Course management & enrollment,Task,,Sprint 1,feature/courses
+[Story] Teacher starts a rotating-QR session,Acceptance: QR+manual code shown; rotates 15s; students notified; can stop.,Done,Urgent,Sumit Barua Kishore,Sprint 1 - Core Attendance,[Feature] F3 QR attendance session,User Story,,Sprint 1,feature/qr-session
+AttendanceSession model (hash only),,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F3 QR attendance session,Task,,Sprint 1,feature/qr-session
+Start/stop/rotate/live APIs,,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F3 QR attendance session,Task,,Sprint 1,feature/qr-session
+TeacherSession page with auto-rotate,,Done,Urgent,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,[Feature] F3 QR attendance session,Task,,Sprint 1,feature/qr-session
+[Story] Student scans QR and is marked present,Acceptance: Valid+active+enrolled+not duplicate; percentage updates.,Done,Urgent,Sumit Barua Kishore,Sprint 1 - Core Attendance,[Feature] F4 Attendance marking & validation,User Story,,Sprint 1,feature/attendance-marking
+Mark validation chain,,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F4 Attendance marking & validation,Task,,Sprint 1,feature/attendance-marking
+StudentScan camera + manual fallback,,Done,Urgent,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,[Feature] F4 Attendance marking & validation,Task,,Sprint 1,feature/attendance-marking
+History + percentage UI,,Done,Urgent,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,[Feature] F4 Attendance marking & validation,Task,,Sprint 1,feature/attendance-marking
+[Story] Proxy attendance is blocked,Acceptance: Screenshot expires; location radius; one-device binding + teacher reset.,Done,High,Sumit Barua Kishore,Sprint 2 - Classroom & Student Life,[Feature] F5 Anti-proxy controls,User Story,,Sprint 2,feature/anti-proxy
+Prev-token grace check,,Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F5 Anti-proxy controls,Task,,Sprint 2,feature/anti-proxy
+Location radius check,,Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F5 Anti-proxy controls,Task,,Sprint 2,feature/anti-proxy
+Device binding + reset,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F5 Anti-proxy controls,Task,,Sprint 2,feature/anti-proxy
+Manual correction,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F5 Anti-proxy controls,Task,,Sprint 2,feature/anti-proxy
+"[Story] Teacher sees reports, defaulters, exports",Acceptance: CSV opens in Excel; PDF downloads; defaulters <75%.,Done,High,Sumit Barua Kishore,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,User Story,,Sprint 2,feature/reports
+[Story] Student sees own percentage and warning,Acceptance: Warning below 75%.,Done,High,Sumit Barua Kishore,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,User Story,,Sprint 2,feature/reports
+Report APIs + charts,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,Task,,Sprint 2,feature/reports
+Defaulter list,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,Task,,Sprint 2,feature/reports
+CSV export,,Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,Task,,Sprint 2,feature/reports
+PDF export,,Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,Task,,Sprint 2,feature/reports
+[Story] Classroom content and assessment in one place,Acceptance: Notice/material/assignment/quiz/marks; quiz attempt once.,Done,High,Sumit Barua Kishore,Sprint 2 - Classroom & Student Life,[Feature] F7 Classroom,User Story,,Sprint 2,feature/classroom
+Notices + comments,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F7 Classroom,Task,,Sprint 2,feature/classroom
+Materials,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F7 Classroom,Task,,Sprint 2,feature/classroom
+Assignments submit/grade,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F7 Classroom,Task,,Sprint 2,feature/classroom
+MCQ quiz attempt-once,,Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F7 Classroom,Task,,Sprint 2,feature/classroom
+Marks publish/view,,Done,High,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F7 Classroom,Task,,Sprint 2,feature/classroom
+"[Story] Forum, messages, notifications",Acceptance: Unread bell; mark read/all.,Done,Normal,Sumit Barua Kishore,Sprint 2 - Classroom & Student Life,[Feature] F8 Communication,User Story,,Sprint 2,feature/communication
+Forum posts/replies,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F8 Communication,Task,,Sprint 2,feature/communication
+Direct messages,,Done,Normal,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F8 Communication,Task,,Sprint 2,feature/communication
+Notifications + bell,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F8 Communication,Task,,Sprint 2,feature/communication
+"[Story] Leave, routine, exams, profile/ID, to-do, CGPA",Acceptance: Leave decision notifies student.,Done,Normal,Sumit Barua Kishore,Sprint 2 - Classroom & Student Life,[Feature] F9 Student life,User Story,,Sprint 2,feature/student-life
+Leave apply/decide,,Done,Normal,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F9 Student life,Task,,Sprint 2,feature/student-life
+Routine + exams,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F9 Student life,Task,,Sprint 2,feature/student-life
+Profile + digital ID,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F9 Student life,Task,,Sprint 2,feature/student-life
+To-do + CGPA calculator,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 2 - Classroom & Student Life,[Feature] F9 Student life,Task,,Sprint 2,feature/student-life
+"[Story] Library, events, anonymous feedback",Acceptance: Copy counts correct; feedback identity hidden.,Done,Normal,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F10 Campus services,User Story,,Sprint 3,feature/campus
+Books + issue/return,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F10 Campus services,Task,,Sprint 3,feature/campus
+Events,,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F10 Campus services,Task,,Sprint 3,feature/campus
+Anonymous feedback,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F10 Campus services,Task,,Sprint 3,feature/campus
+[Story] Student orders and pays cash or bKash/Nagad,Acceptance: TrxID pending until verified; pickup token; rating.,Done,Normal,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,User Story,,Sprint 3,feature/canteen
+"[Story] Manager runs menu, orders, verification, sales",Acceptance: Sales split by payment method.,Done,Normal,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,User Story,,Sprint 3,feature/canteen
+Menu CRUD + sold-out,,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,Task,,Sprint 3,feature/canteen
+Cart + order + status flow,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,Task,,Sprint 3,feature/canteen
+Payment settings,,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,Task,,Sprint 3,feature/canteen
+Cash on Delivery,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,Task,,Sprint 3,feature/canteen
+bKash/Nagad QR + TrxID verify,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,Task,,Sprint 3,feature/canteen
+Sales summary + rating,,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F11 Campus canteen,Task,,Sprint 3,feature/canteen
+[Story] Bangla/English mobile-first UI,Acceptance: Toggle persists; user content unchanged.,Done,Normal,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F12 i18n & design,User Story,,Sprint 3,feature/i18n-design
+translations + LanguageContext,,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F12 i18n & design,Task,,Sprint 3,feature/i18n-design
+Layout/responsive design pass,,Done,Normal,IFTEQAR UDDIN TOHIN,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F12 i18n & design,Task,,Sprint 3,feature/i18n-design
+[Story] System verified end to end,Acceptance: Smoke 97 checks; Jest coverage report.,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F13 Testing,User Story,,Sprint 3,feature/testing
+API smoke test (97 checks),,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F13 Testing,Task,,Sprint 3,feature/testing
+Jest + Supertest tests + coverage,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F13 Testing,Task,,Sprint 3,feature/testing
+Frontend build check,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F13 Testing,Task,,Sprint 3,feature/testing
+[Story] Lab deliverables complete,Acceptance: SRS/design/diagrams/presentation.,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F14 Documentation & diagrams,User Story,,Sprint 3,feature/docs
+SRS.md,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F14 Documentation & diagrams,Task,,Sprint 3,feature/docs
+DESIGN.md + PostgreSQL mapping,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F14 Documentation & diagrams,Task,,Sprint 3,feature/docs
+UML/ER/architecture/component diagrams,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F14 Documentation & diagrams,Task,,Sprint 3,feature/docs
+Setup/deployment/workflow docs,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F14 Documentation & diagrams,Task,,Sprint 3,feature/docs
+Final presentation,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F14 Documentation & diagrams,Task,,Sprint 3,feature/docs
+[Story] Public deployment URL works on mobile,Acceptance: Atlas+Render; demo seed; verify checklist.,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F15 Deployment,User Story,,Sprint 3,feature/deployment
+render.yaml + build/start scripts,,Done,High,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F15 Deployment,Task,,Sprint 3,feature/deployment
+Atlas setup + env vars,,Done,High,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F15 Deployment,Task,,Sprint 3,feature/deployment
+Demo seed + verify checklist,,Done,High,Sumit Barua Kishore,"Sprint 3 - Campus, Canteen, Polish & Deployment",[Feature] F15 Deployment,Task,,Sprint 3,feature/deployment
+Schema + unique email,,Done,Normal,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,User model + bcrypt,Subtask,,Sprint 1,
+comparePassword + safe object,,Done,Normal,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,User model + bcrypt,Subtask,,Sprint 1,
+QR display + 15s timer,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,TeacherSession page with auto-rotate,Subtask,,Sprint 3,
+Manual code display,,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,TeacherSession page with auto-rotate,Subtask,,Sprint 3,
+Camera scanner (html5-qrcode),,Done,Normal,IFTEQAR UDDIN TOHIN,Sprint 1 - Core Attendance,StudentScan camera + manual fallback,Subtask,,Sprint 3,
+Haversine distance,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",Location radius check,Subtask,,Sprint 3,
+Submit TrxID endpoint,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",bKash/Nagad QR + TrxID verify,Subtask,,Sprint 3,
+Verify/reject endpoint,,Done,Normal,Shaharia Abdullah Rakib,"Sprint 3 - Campus, Canteen, Polish & Deployment",bKash/Nagad QR + TrxID verify,Subtask,,Sprint 3,
+Weighted period attendance model (3 credits),One session per class day; teacher picks Periods today 1/2/3 (periodCount weight; auto-suggested from weekly pattern); one scan credits full weight,Done,Urgent,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,[Feature] F3 QR attendance session,Task,,Sprint 1,feature/qr-session
+Course creditHours + weeklySchedule,Default 3 credits; e.g. Sunday 2 periods + Tuesday 1 period,Done,High,Shaharia Abdullah Rakib,Sprint 1 - Core Attendance,Weighted period attendance model (3 credits),Subtask,,Sprint 1,feature/qr-session
+Weighted percentage + report breakdown,Sum periodsCredited / sum periodCount held x100; defaulter <75%; rows show date/weight/status/credited; manual correction per session full weight or 0,Done,High,Shaharia Abdullah Rakib,Sprint 2 - Classroom & Student Life,[Feature] F6 Reports & export,Task,,Sprint 2,feature/reports

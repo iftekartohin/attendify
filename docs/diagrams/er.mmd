@@ -1,0 +1,84 @@
+%% ER Diagram - core entities (rendered PNG: er.png)
+erDiagram
+  USER ||--o{ COURSE : teaches
+  USER ||--o{ ENROLLMENT : enrolls
+  COURSE ||--o{ ENROLLMENT : has
+  COURSE ||--o{ SESSION : has
+  USER ||--o{ SESSION : runs
+  SESSION ||--o{ ATTENDANCE : marks
+  USER ||--o{ ATTENDANCE : earns
+  COURSE ||--o{ ATTENDANCE : records
+  COURSE ||--o{ ASSIGNMENT : has
+  COURSE ||--o{ QUIZ : has
+  USER ||--o{ ORDER : places
+  USER ||--o{ BOOK_ISSUE : requests
+  BOOK ||--o{ BOOK_ISSUE : issued-as
+  USER {
+    id PK
+    name
+    email UK
+    passwordHash
+    role
+    studentId
+    deviceId
+  }
+  COURSE {
+    id PK
+    courseName
+    courseCode
+    teacherId FK
+    creditHours
+    weeklySchedule
+  }
+  ENROLLMENT {
+    id PK
+    studentId FK
+    courseId FK
+    enrolledAt
+  }
+  SESSION {
+    id PK
+    courseId FK
+    teacherId FK
+    date
+    periodCount
+    tokenHash UK
+    expiresAt
+    status
+    radiusMeters
+  }
+  ATTENDANCE {
+    id PK
+    sessionId FK
+    courseId FK
+    studentId FK
+    status
+    periodsCredited
+    source
+    date
+  }
+  ORDER {
+    id PK
+    studentId FK
+    total
+    paymentMethod
+    paymentStatus
+    transactionId
+    pickupCode
+  }
+  BOOK {
+    id PK
+    title
+    copies
+    available
+  }
+  BOOK_ISSUE {
+    id PK
+    bookId FK
+    studentId FK
+    status
+  }
+  %% 3 credits: Sun weight 2 + Tue weight 1 = 3/week; one scan/day;
+  %% % = sum(periodsCredited)/sum(periodCount held) x 100.
+  %% Unique: email; (teacher,code); (student,course); (session,student).
+  %% Full schema + PostgreSQL mapping: docs/DESIGN.md

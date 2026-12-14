@@ -1,0 +1,272 @@
+const {
+  api, auth, connectTestDb, disconnectTestDb, seedBasics,
+} = require('./helpers/testDb');
+
+let seed;
+let teacher;
+let student;
+beforeAll(async () => {
+  await connectTestDb();
+  seed = await seedBasics();
+  teacher = auth(seed.teacher.token);
+  student = auth(seed.student.token);
+});
+afterAll(disconnectTestDb);
+
+describe('library', () => {
+  let bookId;
+  test('teacher adds book; student cannot; title required', async () => {
+    expect((await api.post('/api/books').set(teacher).send({ author: 'CLRS' })).status).toBe(400);
+    expect((await api.post('/api/books').set(student).send({ title: 'X' })).status).toBe(403);
+    const created = await api.post('/api/books').set(teacher)
+      .send({
+        title: 'Introduction to Algorithms', author: 'CLRS', category: 'CSE', copies: 2,
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.book.available).toBe(2);
+    bookId = created.body.book._id;
+  });
+
+  test('search is a plain substring match (regex characters are escaped)', async () => {
+    const found = await api.get('/api/books?q=algorithms').set(student);
+    expect(found.body.books).toHaveLength(1);
+    // '[' would crash a raw RegExp; '.*' must not match everything
+    expect((await api.get('/api/books?q=%5B').set(student)).status).toBe(200);
+    const dotStar = await api.get('/api/books?q=.*').set(student);
+    expect(dotStar.body.books).toHaveLength(0);
+    expect(found.body.pagination.total).toBe(1);
+  });
+
+  test('issue flow: request, duplicate blocked, approve, return, invalid transitions', async () => {
+    expect((await api.post('/api/books/64b64c2f4f1a2b3c4d5e6f70/issue').set(student)).status).toBe(404);
+    const requested = await api.post(`/api/books/${bookId}/issue`).set(student);
+    expect(requested.status).toBe(201);
+    const issueId = requested.body.issue._id;
+    expect((await api.post(`/api/books/${bookId}/issue`).set(student)).status).toBe(409);
+
+    expect((await api.patch(`/api/book-issues/${issueId}`).set(teacher)
+      .send({ status: 'bogus' })).status).toBe(400);
+    expect((await api.patch(`/api/book-issues/${issueId}`).set(teacher)
+      .send({ status: 'returned' })).status).toBe(400); // not issued yet
+
+    const approved = await api.patch(`/api/book-issues/${issueId}`).set(teacher)
+      .send({ status: 'approved' });
+    expect(approved.status).toBe(200);
+    const books = await api.get('/api/books').set(student);
+    expect(books.body.books[0].available).toBe(1);
+
+    expect((await api.patch(`/api/book-issues/${issueId}`).set(teacher)
+      .send({ status: 'approved' })).status).toBe(400); // already approved
+
+    const studentIssues = await api.get('/api/book-issues').set(student);
+    expect(studentIssues.body.issues).toHaveLength(1);
+    const teacherIssues = await api.get('/api/book-issues').set(teacher);
+    expect(teacherIssues.body.issues[0].studentId.email).toBe('s1@test.com');
+
+    expect((await api.patch(`/api/book-issues/${issueId}`).set(teacher)
+      .send({ status: 'returned' })).status).toBe(200);
+    const after = await api.get('/api/books').set(student);
+    expect(after.body.books[0].available).toBe(2);
+  });
+
+  test('reject path', async () => {
+    const requested = await api.post(`/api/books/${bookId}/issue`).set(student);
+    const rejected = await api.patch(`/api/book-issues/${requested.body.issue._id}`)
+      .set(teacher).send({ status: 'rejected' });
+    expect(rejected.status).toBe(200);
+    expect(rejected.body.issue.status).toBe('rejected');
+  });
+});
+
+describe('events', () => {
+  test('create/list/delete with role checks', async () => {
+    expect((await api.post('/api/events').set(teacher).send({})).status).toBe(400);
+    expect((await api.post('/api/events').set(student).send({ title: 'Party' })).status).toBe(403);
+    const created = await api.post('/api/events').set(teacher)
+      .send({
+        title: 'CSE Fest', club: 'CSE Club', date: '2026-12-30', venue: 'Auditorium',
+      });
+    expect(created.status).toBe(201);
+    const list = await api.get('/api/events').set(student);
+    expect(list.body.events).toHaveLength(1);
+    expect(list.body.pagination.total).toBe(1);
+    expect((await api.delete(`/api/events/${created.body.event._id}`).set(teacher)).status).toBe(200);
+    expect((await api.delete(`/api/events/${created.body.event._id}`).set(teacher)).status).toBe(404);
+  });
+});
+
+describe('canteen menu + settings', () => {
+  let itemId;
+  test('menu CRUD + price validation', async () => {
+    expect((await api.post('/api/canteen/menu').set(teacher).send({ name: 'X' })).status).toBe(400);
+    expect((await api.post('/api/canteen/menu').set(teacher)
+      .send({ name: 'X', price: -5 })).status).toBe(400);
+    expect((await api.post('/api/canteen/menu').set(student)
+      .send({ name: 'X', price: 10 })).status).toBe(403);
+
+    const created = await api.post('/api/canteen/menu').set(teacher)
+      .send({
+        name: 'Chicken Biryani', price: 120, emoji: '🍛', category: 'Main',
+      });
+    expect(created.status).toBe(201);
+    itemId = created.body.item._id;
+
+    const menu = await api.get('/api/canteen/menu').set(student);
+    expect(menu.body.items).toHaveLength(1);
+    expect(menu.body.pagination.total).toBe(1);
+
+    expect((await api.put(`/api/canteen/menu/${itemId}`).set(teacher)
+      .send({ price: 'abc' })).status).toBe(400);
+    const updated = await api.put(`/api/canteen/menu/${itemId}`).set(teacher)
+      .send({ price: 130, soldOut: true });
+    expect(updated.body.item.price).toBe(130);
+    expect(updated.body.item.soldOut).toBe(true);
+    await api.put(`/api/canteen/menu/${itemId}`).set(teacher).send({ price: 120, soldOut: false });
+    expect((await api.put('/api/canteen/menu/64b64c2f4f1a2b3c4d5e6f70').set(teacher)
+      .send({ price: 1 })).status).toBe(404);
+  });
+
+  test('payment settings: readable by all, writable by teacher, number validated', async () => {
+    const settings = await api.get('/api/canteen/settings').set(student);
+    expect(settings.status).toBe(200);
+    expect(settings.body.settings).toHaveProperty('bkashNumber');
+
+    expect((await api.put('/api/canteen/settings').set(student)
+      .send({ bkashNumber: '01712345678' })).status).toBe(403);
+    expect((await api.put('/api/canteen/settings').set(teacher)
+      .send({ bkashNumber: '123' })).status).toBe(400);
+
+    const saved = await api.put('/api/canteen/settings').set(teacher)
+      .send({
+        bkashNumber: '01712345678', nagadNumber: '01812345678', deliveryFee: 20,
+      });
+    expect(saved.status).toBe(200);
+    expect(saved.body.settings.deliveryFee).toBe(20);
+    expect(saved.body.settings.usingDemoNumbers).toBe(false);
+  });
+
+  test('checkout payment QR: cash rejected, bKash QR generated', async () => {
+    expect((await api.post('/api/canteen/payment-qr').set(student)
+      .send({ paymentMethod: 'cash', amount: 120 })).status).toBe(400);
+    const qr = await api.post('/api/canteen/payment-qr').set(student)
+      .send({ paymentMethod: 'bkash', amount: 120 });
+    expect(qr.status).toBe(200);
+    expect(qr.body.number).toBe('01712345678');
+    expect(qr.body.paymentQr).toMatch(/^data:image\/png/);
+  });
+
+  // expose itemId to the orders suite below via closure on describe scope
+  test('orders: cash on delivery lifecycle + unpaid warning + mark paid', async () => {
+    expect((await api.post('/api/canteen/orders').set(student).send({ items: [] })).status).toBe(400);
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId, qty: 1 }], fulfilment: 'delivery' })).status).toBe(400);
+    expect((await api.post('/api/canteen/orders').set(teacher)
+      .send({ items: [{ itemId, qty: 1 }] })).status).toBe(403);
+
+    const placed = await api.post('/api/canteen/orders').set(student)
+      .send({
+        items: [{ itemId, qty: 1 }],
+        paymentMethod: 'cash',
+        fulfilment: 'delivery',
+        deliveryLocation: 'Room 402',
+      });
+    expect(placed.status).toBe(201);
+    expect(placed.body.order.total).toBe(140); // 120 + 20 delivery fee
+    expect(placed.body.order.paymentStatus).toBe('unpaid');
+    expect(placed.body.order.pickupQr).toMatch(/^data:image\/png/);
+    const orderId = placed.body.order._id;
+
+    expect((await api.patch(`/api/canteen/orders/${orderId}`).set(teacher)
+      .send({ status: 'Flying' })).status).toBe(400);
+    let res;
+    for (const status of ['Preparing', 'Out for delivery', 'Delivered']) {
+      // eslint-disable-next-line no-await-in-loop
+      res = await api.patch(`/api/canteen/orders/${orderId}`).set(teacher).send({ status });
+    }
+    expect(res.body.order.status).toBe('Delivered');
+    expect(res.body.warning).toMatch(/UNPAID/);
+
+    expect((await api.patch(`/api/canteen/orders/${orderId}/payment`).set(student)
+      .send({ action: 'mark_paid' })).status).toBe(403);
+    const paid = await api.patch(`/api/canteen/orders/${orderId}/payment`).set(teacher)
+      .send({ action: 'mark_paid' });
+    expect(paid.body.order.paymentStatus).toBe('paid');
+    expect(paid.body.order.paidAt).toBeTruthy();
+
+    const rated = await api.post(`/api/canteen/orders/${orderId}/rate`).set(student)
+      .send({ rating: 5 });
+    expect(rated.body.order.rating).toBe(5);
+    expect((await api.post('/api/canteen/orders/64b64c2f4f1a2b3c4d5e6f70/rate')
+      .set(student).send({ rating: 5 })).status).toBe(404);
+  });
+
+  test('orders: bKash QR + TrxID submit/verify; nagad reject; sales split', async () => {
+    const placed = await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId, qty: 1 }], paymentMethod: 'bkash' });
+    expect(placed.status).toBe(201);
+    expect(placed.body.order.paymentQr).toMatch(/^data:image\/png/);
+    const orderId = placed.body.order._id;
+
+    expect((await api.post(`/api/canteen/orders/${orderId}/payment`).set(student)
+      .send({ transactionId: 'bad!' })).status).toBe(400);
+    const submitted = await api.post(`/api/canteen/orders/${orderId}/payment`).set(student)
+      .send({ transactionId: '9HX7K2LMNP' });
+    expect(submitted.body.order.paymentStatus).toBe('pending_verification');
+
+    expect((await api.patch(`/api/canteen/orders/${orderId}/payment`).set(teacher)
+      .send({ action: 'bogus' })).status).toBe(400);
+    const verified = await api.patch(`/api/canteen/orders/${orderId}/payment`).set(teacher)
+      .send({ action: 'verify' });
+    expect(verified.body.order.paymentStatus).toBe('paid');
+    // already paid: submit + reject both refused
+    expect((await api.post(`/api/canteen/orders/${orderId}/payment`).set(student)
+      .send({ transactionId: 'ABC1234567' })).status).toBe(400);
+    expect((await api.patch(`/api/canteen/orders/${orderId}/payment`).set(teacher)
+      .send({ action: 'reject' })).status).toBe(400);
+
+    const nagad = await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId, qty: 1 }], paymentMethod: 'nagad', transactionId: 'NGD1234567' });
+    expect(nagad.body.order.paymentStatus).toBe('pending_verification');
+    const rejected = await api.patch(`/api/canteen/orders/${nagad.body.order._id}/payment`)
+      .set(teacher).send({ action: 'reject', note: 'TrxID not found.' });
+    expect(rejected.body.order.paymentStatus).toBe('unpaid');
+    expect(rejected.body.order.paymentNote).toBe('TrxID not found.');
+
+    const myOrders = await api.get('/api/canteen/orders').set(student);
+    expect(myOrders.body.orders.length).toBe(3);
+    expect(myOrders.body.pagination.total).toBe(3);
+    const otherOrders = await api.get('/api/canteen/orders').set(auth(seed.student2.token));
+    expect(otherOrders.body.orders).toHaveLength(0);
+    const allOrders = await api.get('/api/canteen/orders').set(teacher);
+    expect(allOrders.body.orders.length).toBe(3);
+
+    const sales = await api.get('/api/canteen/sales').set(teacher);
+    expect(sales.status).toBe(200);
+    expect(sales.body.byPaymentMethod.cash.paid).toBe(140);
+    expect(sales.body.byPaymentMethod.bkash.paid).toBe(120);
+    expect(sales.body.byPaymentMethod.nagad.unpaid).toBe(120);
+    expect((await api.get('/api/canteen/sales').set(student)).status).toBe(403);
+  });
+
+  test('sold-out item cannot be ordered; menu item delete', async () => {
+    await api.put(`/api/canteen/menu/${itemId}`).set(teacher).send({ soldOut: true });
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId, qty: 1 }] })).status).toBe(400);
+    expect((await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: '64b64c2f4f1a2b3c4d5e6f70', qty: 1 }] })).status).toBe(400);
+    expect((await api.delete(`/api/canteen/menu/${itemId}`).set(teacher)).status).toBe(200);
+    expect((await api.delete(`/api/canteen/menu/${itemId}`).set(teacher)).status).toBe(404);
+  });
+
+  test('pickup order cannot go out for delivery; cash order needs no TrxID', async () => {
+    const created = await api.post('/api/canteen/menu').set(teacher)
+      .send({ name: 'Singara', price: 30, category: 'Snacks' });
+    const placed = await api.post('/api/canteen/orders').set(student)
+      .send({ items: [{ itemId: created.body.item._id, qty: 2 }], paymentMethod: 'cash' });
+    expect(placed.body.order.total).toBe(60);
+    expect((await api.patch(`/api/canteen/orders/${placed.body.order._id}`).set(teacher)
+      .send({ status: 'Out for delivery' })).status).toBe(400);
+    expect((await api.post(`/api/canteen/orders/${placed.body.order._id}/payment`).set(student)
+      .send({ transactionId: 'ABC1234567' })).status).toBe(400);
+  });
+});

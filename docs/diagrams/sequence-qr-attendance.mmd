@@ -1,0 +1,21 @@
+%% Sequence Diagram - QR attendance (rendered PNG: sequence-qr-attendance.png)
+sequenceDiagram
+  actor Teacher
+  participant FE as React Frontend
+  participant API as Express API
+  participant DB as MongoDB
+  actor Student
+  Teacher->>API: 1. POST /sessions {courseId, date, periodCount (Periods today 1/2/3, auto-suggested), expiry}
+  API->>DB: 2. Save session (SHA-256 token hash only)
+  API-->>FE: 3. QR token + manual code
+  FE-->>Teacher: 4. Show QR in class (rotates 15 s)
+  Student->>FE: 5. Scan QR / type manual code
+  FE->>API: 6. POST /attendance/mark {token, location, deviceId}
+  API->>DB: 7. Find session by token hash
+  DB-->>API: 8. Session active? expired? course?
+  API->>DB: 9. Check enrollment + duplicate + device
+  API->>DB: 10. Insert Attendance periodsCredited=periodCount (unique session+student)
+  API-->>Student: 11. 200 OK - Present, credited periodCount periods (weighted % updated)
+  API-->>Teacher: 12. Live present list updated
+  Teacher->>API: 13. PATCH /sessions/:id/stop
+  API->>DB: 14. Session ended - later marks rejected

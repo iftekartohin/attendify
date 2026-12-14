@@ -1,0 +1,1 @@
+{"description":"Attendify - QR Code Based Smart Student Attendance Platform","engines":{"node":">=18"},"name":"attendify","private":true,"scripts":{"build":"npm install --prefix backend && npm install --prefix frontend && VITE_API_URL=/api npm run build --prefix frontend","start":"npm start --prefix backend"},"version":"1.0.0"}

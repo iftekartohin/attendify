@@ -1,0 +1,21 @@
+%% Component Diagram (rendered PNG: component.png)
+flowchart LR
+  subgraph Frontend["Frontend - React"]
+    Pages[Pages: Teacher/Student/Classroom/Canteen]
+    Comp[Components: QrScanner, StatCard, Alert, LanguageToggle]
+    Ctx[Context: AuthContext, LanguageContext]
+    Svc[Services: api.js Axios, useCourses, storage]
+    I18n[i18n: translations.js Bangla/English]
+    Routes[ProtectedRoute - role-based pages]
+  end
+  subgraph Backend["Backend - Express"]
+    R[Routes: /auth /courses /sessions /attendance /reports /api/*]
+    MW[Middleware: protect JWT, authorize role]
+    C1[Controllers: auth, course, session, attendance, report]
+    C2[Controllers: classroom, campus/canteen/library]
+    M[Models Mongoose: User, Course, Session, Attendance, Extras]
+    U[Utils/Scripts: token hash, notify, createTeacher, seedDemo]
+  end
+  Svc -->|REST JSON + JWT| R
+  R --> MW --> C1 & C2 --> M
+  M -->|Mongoose| DB[(MongoDB Atlas - 24 collections)]

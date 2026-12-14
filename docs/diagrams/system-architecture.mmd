@@ -1,0 +1,12 @@
+%% System Architecture Diagram (rendered PNG: system-architecture.png)
+flowchart TD
+  T[Teacher browser / projector] -->|HTTPS| FE
+  S[Student phone browser + camera] -->|HTTPS| FE
+  FE["Presentation Tier - React (Vite) + Tailwind<br/>Router, Axios, Chart.js, html5-qrcode, i18n"]
+  FE -->|REST JSON + JWT| API
+  API["Application Tier - Node.js + Express<br/>JWT auth, role/ownership checks, validation, CORS"]
+  API -->|Mongoose ODM| DB[(Data Tier - MongoDB Atlas<br/>24 collections, unique indexes)]
+  R[Render - one web service<br/>serves API + built frontend] -. hosts .-> API
+  P[bKash / Nagad app<br/>manual QR + TrxID, no gateway] -. manual payment .-> S
+  GH[GitHub main/develop/feature + PRs] -. deploy .-> R
+  CU[ClickUp Epic-Feature-Story-Task] -. manages .-> GH

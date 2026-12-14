@@ -1,0 +1,22 @@
+%% Use Case Diagram - Attendify (rendered PNG: use-case.png)
+flowchart LR
+  Teacher([Teacher])
+  Student([Student])
+  subgraph System["Attendify System"]
+    UC1(Manage courses)
+    UC2(Start / stop QR session - Periods today 1/2/3)
+    UC3(View reports + export CSV/PDF)
+    UC4(Manual correction + reset device)
+    UC5(Classroom: notice, assignment, quiz, marks)
+    UC6(Manage library, events, canteen)
+    UC7(Register / login)
+    UC8(Enroll in course)
+    UC9(Scan QR once / mark attendance)
+    UC10(View percentage + history)
+    UC11(Submit assignment / attempt quiz)
+    UC12(Apply leave)
+    UC13(Order canteen food, pay cash/bKash/Nagad)
+    UC14(Forum, messages, notifications, Bangla/English)
+  end
+  Teacher --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC14
+  Student --> UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14

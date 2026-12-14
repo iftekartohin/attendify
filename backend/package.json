@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.16.0",
+    "qrcode": "^1.5.4"
+  },
+  "description": "Attendify QR Code Based Smart Student Attendance Platform - Backend",
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.3.2"
+  },
+  "main": "server.js",
+  "name": "attendify-backend",
+  "scripts": {
+    "create-teacher": "node scripts/createTeacher.js",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test": "jest --runInBand --coverage",
+    "test:watch": "jest --runInBand --watch",
+    "test:smoke": "node tests/smoke.test.js"
+  },
+  "type": "commonjs",
+  "version": "1.0.0"
+}

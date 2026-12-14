@@ -1,0 +1,57 @@
+%% Class Diagram - core Mongoose models (rendered PNG: class.png)
+classDiagram
+  class User {
+    name; email (unique); passwordHash; role
+    studentId; semester; section; photo; deviceId
+    +comparePassword()
+    +toSafeObject()
+  }
+  class Course {
+    courseName; courseCode; teacherId; creditHours=3; weeklySchedule day+periods
+    unique(teacher, code)
+  }
+  class Enrollment {
+    studentId; courseId; enrolledAt
+    unique(student, course)
+  }
+  class AttendanceSession {
+    courseId; teacherId; date; periodCount 1/2/3 (Periods today weight, one session per class day); tokenHash (SHA-256)
+    expiresAt; status; prevTokenHash + grace
+    locationCheck; latitude; longitude; radiusMeters
+    +rotateToken()
+    +stop()
+  }
+  class Attendance {
+    sessionId; courseId; studentId; date
+    status present/late/absent; periodsCredited = periodCount or 0; source qr/manual
+    unique(session, student)
+  }
+  class Assignment {
+    courseId; teacherId; title; deadline; totalMarks
+    submissions[] embedded
+    +submit()
+    +grade()
+  }
+  class Quiz {
+    courseId; teacherId; title
+    questions[] embedded; attempts[] embedded
+    +attempt() once
+  }
+  class Order {
+    studentId; items[] embedded; total
+    fulfilment; paymentMethod; paymentStatus
+    transactionId; status; pickupCode; rating
+    +verifyPayment()
+  }
+  User "1" --> "N" Course : teaches
+  Course "1" --> "N" Enrollment
+  User "1" --> "N" Enrollment
+  Course "1" --> "N" AttendanceSession
+  AttendanceSession "1" --> "N" Attendance
+  User "1" --> "N" Attendance
+  Course "1" --> "N" Assignment
+  Course "1" --> "N" Quiz
+  User "1" --> "N" Order
+  %% Plus: Notice, Material, Mark, ForumPost, Message, Notification,
+  %% Leave, Routine, Exam, Todo, Book, BookIssue, Event, Feedback,
+  %% MenuItem, CanteenSettings (see docs/DESIGN.md)

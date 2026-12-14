@@ -1,0 +1,37 @@
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: [true, 'Name is required'], trim: true },
+    email: {
+      type: String,
+      required: [true, 'Email is required'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],
+    },
+    passwordHash: { type: String, required: true, select: false },
+    role: { type: String, enum: ['teacher', 'student'], required: true },
+    status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+    // Profile fields (editable from the Profile page)
+    studentId: { type: String, trim: true, default: '' },
+    semester: { type: String, trim: true, default: '' },
+    section: { type: String, trim: true, default: '' },
+    photo: { type: String, default: '' }, // small data-URL image
+    // Anti-proxy: first device used to mark attendance binds the account.
+    deviceId: { type: String, default: null },
+  },
+  { timestamps: { createdAt: true, updatedAt: true } }
+);
+
+userSchema.methods.comparePassword = function (password) {
+  return bcrypt.compare(password, this.passwordHash);
+};
+
+userSchema.methods.toSafeObject = function () {
+  return { id: this._id, _id: this._id, name: this.name, email: this.email, role: this.role, status: this.status, studentId: this.studentId || '', semester: this.semester || '', section: this.section || '', photo: this.photo || '', deviceBound: Boolean(this.deviceId), createdAt: this.createdAt };
+};
+
+module.exports = mongoose.model('User', userSchema);

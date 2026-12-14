@@ -1,0 +1,14 @@
+%% Activity Diagram - QR attendance marking (rendered PNG: activity-attendance.png)
+flowchart TD
+  Start(( )) --> A[Teacher starts ONE session for today - Periods today 1/2/3 auto-suggested from weekly pattern + expiry]
+  A --> B[QR shown in class - rotates every 15 s]
+  B --> C[Student scans QR or types manual code]
+  C --> D{Token valid and session active?}
+  D -- No --> R[Rejected with clear message]
+  D -- Yes --> E{Enrolled and not duplicate?}
+  E -- No --> R
+  E -- Yes --> F{Location / device check passes?}
+  F -- No --> R
+  F -- Yes --> G[One scan = Present, periodsCredited = periodCount - weighted % updated, live list, notified]
+  %% Previous token valid 5 s grace. Manual correction per session: full periodCount or 0.
+  %% % = sum(periodsCredited) / sum(periodCount held) x 100. Absent on 2-period day loses 2.
