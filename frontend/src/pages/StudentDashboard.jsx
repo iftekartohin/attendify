@@ -7,11 +7,14 @@ import StatCard from '../components/StatCard';
 import Alert from '../components/Alert';
 import Loading from '../components/Loading';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import RoleBadge from '../components/RoleBadge';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export default function StudentDashboard() {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -23,8 +26,9 @@ export default function StudentDashboard() {
     <div className="space-y-6">
       <div className="hero flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-300">{t('Student')}</p>
-          <h2 className="mt-1 text-3xl font-extrabold sm:text-4xl">{t('Student Dashboard')}</h2>
+          <RoleBadge role={user?.role} />
+          <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">{t('Welcome, {name} 👋', { name: user?.name || t('Student') })}</h2>
+          <p className="mt-1 text-sm font-semibold text-amber-200">{t('Student Dashboard')} · {t('Student ID')}: {user?.studentId || '—'} · {user?.email}</p>
           <p className="mt-1 text-teal-100">{t('Your courses and personal attendance — mark present with one scan.')}</p>
         </div>
         <Link to="/student/scan" className="rounded-xl bg-amber-400 px-5 py-3 font-bold text-teal-950 shadow-lg shadow-amber-500/30 transition hover:bg-amber-300 active:scale-[.98]">{t('📷 Scan QR Code')}</Link>

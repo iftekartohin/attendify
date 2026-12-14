@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Alert from '../components/Alert';
 import { useLanguage } from '../context/LanguageContext';
 import Pagination from '../components/Pagination';
+import RoleBadge from '../components/RoleBadge';
 
 // Order status flow differs for pickup vs delivery.
 // Canonical English status values (API + comparisons); translate only for display via t(next).
@@ -145,9 +146,18 @@ export default function Canteen() {
   return (
     <div className="space-y-6">
       <div className="hero">
-        <p className="text-sm font-semibold uppercase tracking-widest text-amber-300">{t('Campus Canteen')}</p>
-        <h2 className="mt-1 text-3xl font-extrabold sm:text-4xl">আজ কী খাবে? 🍽️</h2>
-        <p className="mt-1 text-teal-100">{t('Pre-order, pay Cash on Delivery or bKash/Nagad QR — no waiting in line.')}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <RoleBadge role={user?.role} />
+          <span className="text-sm font-semibold uppercase tracking-widest text-amber-300">{t('Campus Canteen')}</span>
+        </div>
+        <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
+          {isManager ? t('Welcome, {name} 👋', { name: user?.name || t('Canteen Manager') }) : 'আজ কী খাবে? 🍽️'}
+        </h2>
+        <p className="mt-1 text-teal-100">
+          {isManager
+            ? `${t('Canteen Management')} · ${user?.email}`
+            : t('Pre-order, pay Cash on Delivery or bKash/Nagad QR — no waiting in line.')}
+        </p>
       </div>
       <Alert>{error}</Alert><Alert type="success">{message}</Alert>
 

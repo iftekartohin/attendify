@@ -48,9 +48,14 @@ const createCourse = async (req, res, next) => {
     if (credit.error) return res.status(400).json({ message: credit.error });
     const schedule = validateSchedulePattern(schedulePattern);
     if (schedule.error) return res.status(400).json({ message: schedule.error });
+    const normalizedCode = courseCode.trim().toUpperCase();
+    const duplicate = await Course.exists({ teacherId: req.user._id, courseCode: normalizedCode });
+    if (duplicate) {
+      return res.status(409).json({ message: 'You already have a course with this course code.' });
+    }
     const course = await Course.create({
       courseName: courseName.trim(),
-      courseCode: courseCode.trim(),
+      courseCode: normalizedCode,
       teacherId: req.user._id,
       creditHours: credit.value === undefined ? 3 : credit.value,
       schedulePattern: schedule.pattern || [],
@@ -131,8 +136,19 @@ const updateCourse = async (req, res, next) => {
     if (credit.error) return res.status(400).json({ message: credit.error });
     const schedule = validateSchedulePattern(schedulePattern);
     if (schedule.error) return res.status(400).json({ message: schedule.error });
+    if (courseCode) {
+      const normalizedCode = courseCode.trim().toUpperCase();
+      const duplicate = await Course.exists({
+        teacherId: req.user._id,
+        courseCode: normalizedCode,
+        _id: { $ne: course._id },
+      });
+      if (duplicate) {
+        return res.status(409).json({ message: 'You already have a course with this course code.' });
+      }
+      course.courseCode = normalizedCode;
+    }
     if (courseName) course.courseName = courseName.trim();
-    if (courseCode) course.courseCode = courseCode.trim();
     if (credit.value !== undefined) course.creditHours = credit.value;
     if (schedule.pattern !== undefined) course.schedulePattern = schedule.pattern;
     await ensureJoinCode(Course, course);

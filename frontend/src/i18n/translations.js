@@ -21,6 +21,15 @@ const bn = {
   Email: 'ইমেইল', Password: 'পাসওয়ার্ড', 'Your password': 'আপনার পাসওয়ার্ড',
   'Logging in…': 'লগইন হচ্ছে…', 'Login →': 'লগইন →', Login: 'লগইন',
   'New student?': 'নতুন ছাত্র?', 'Register here': 'এখানে রেজিস্টার করুন',
+  'Who is logging in?': 'কে লগইন করছেন?',
+  'For teachers: manage your own courses, QR attendance, classroom and reports.': 'শিক্ষকদের জন্য: নিজের কোর্স, QR উপস্থিতি, ক্লাসরুম আর রিপোর্ট পরিচালনা করুন।',
+  'For students: join courses with a code, scan QR for attendance and order from the canteen.': 'ছাত্রদের জন্য: কোড দিয়ে কোর্সে যোগ দিন, QR স্ক্যান করে উপস্থিতি দিন আর ক্যান্টিন থেকে অর্ডার করুন।',
+  'For the canteen manager: manage the menu, orders, stock and payments.': 'ক্যান্টিন ম্যানেজারের জন্য: মেনু, অর্ডার, স্টক আর পেমেন্ট পরিচালনা করুন।',
+  'Demo login:': 'ডেমো লগইন:',
+  'Use your own email and password — your account decides your role automatically.': 'নিজের ইমেইল আর পাসওয়ার্ড ব্যবহার করুন — আপনার অ্যাকাউন্টই স্বয়ংক্রিয়ভাবে আপনার ভূমিকা ঠিক করে দেবে।',
+  'New registration is for students only. Teacher and canteen manager access is given after approval.': 'নতুন রেজিস্ট্রেশন শুধু ছাত্রদের জন্য। শিক্ষক ও ক্যান্টিন ম্যানেজারের অনুমতি অনুমোদনের পর দেওয়া হয়।',
+  'This registration is for students only.': 'এই রেজিস্ট্রেশন শুধু ছাত্রদের জন্য।',
+  'Teacher and canteen manager access is given after approval — they cannot register themselves into those roles.': 'শিক্ষক ও ক্যান্টিন ম্যানেজারের অনুমতি অনুমোদনের পর দেওয়া হয় — তাঁরা নিজে নিজে ওই ভূমিকায় রেজিস্টার করতে পারবেন না।',
   'Teacher accounts are created by the administrator.': 'শিক্ষকের অ্যাকাউন্ট প্রশাসক তৈরি করেন।',
   or: 'অথবা',
   'Google sign-in could not load. Check your internet connection.': 'Google sign-in লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।',
@@ -36,6 +45,7 @@ const bn = {
   'Already have an account?': 'ইতিমধ্যে অ্যাকাউন্ট আছে?',
 
   // Dashboards
+  'Welcome, {name} 👋': 'স্বাগতম, {name} 👋',
   'Teacher Dashboard': 'শিক্ষক ড্যাশবোর্ড', 'Student Dashboard': 'ছাত্র ড্যাশবোর্ড',
   'Your courses, students and attendance sessions — all at a glance.': 'আপনার কোর্স, ছাত্র আর উপস্থিতির সেশন — এক নজরে সব।',
   'Your courses and personal attendance — mark present with one scan.': 'আপনার কোর্স আর ব্যক্তিগত উপস্থিতি — এক স্ক্যানেই উপস্থিতি দিন।',

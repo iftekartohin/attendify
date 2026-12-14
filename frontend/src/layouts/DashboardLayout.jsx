@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import LanguageToggle from '../components/LanguageToggle';
+import RoleBadge from '../components/RoleBadge';
 import { useLanguage } from '../context/LanguageContext';
 
 const teacherLinks = [
@@ -70,13 +71,23 @@ export default function DashboardLayout() {
           <button onClick={handleLogout} className="rounded-xl bg-white/10 px-3 py-1.5 text-sm font-semibold transition hover:bg-white/20 lg:hidden">{t('Logout')}</button>
         </div>
 
-        <div className="mx-4 mb-3 flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-white/10">
-          {user?.photo
-            ? <img src={user.photo} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white/40" />
-            : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 font-bold ring-2 ring-white/30">{(user?.name || '?')[0]}</div>}
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-white">{user?.name}</p>
-            <p className="truncate capitalize text-blue-200">{t(user?.role)} · {user?.email}</p>
+        <div className="mx-4 mb-3 rounded-2xl bg-white/10 px-4 py-3 text-sm shadow-inner ring-1 ring-white/15">
+          <div className="flex items-center gap-3">
+            {user?.photo
+              ? <img src={user.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-amber-300/80" />
+              : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-teal-500 text-lg font-extrabold text-teal-950 ring-2 ring-white/40">{(user?.name || '?')[0]}</div>}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-extrabold leading-tight text-white">{user?.name}</p>
+              <div className="mt-1.5"><RoleBadge role={user?.role} /></div>
+            </div>
+          </div>
+          <div className="mt-3 space-y-1 border-t border-white/10 pt-2.5 text-xs leading-relaxed text-blue-100">
+            <p className="break-all"><span aria-hidden>✉️</span> {user?.email}</p>
+            {user?.role === 'student' && (
+              <p className="font-semibold text-amber-200">
+                <span aria-hidden>🪪</span> {t('Student ID')}: {user?.studentId || '—'}
+              </p>
+            )}
           </div>
         </div>
 

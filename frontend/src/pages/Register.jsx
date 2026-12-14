@@ -53,7 +53,11 @@ export default function Register() {
           </div>
         </div>
         <h1 className="text-3xl font-extrabold text-blue-900">{t('Student Registration')}</h1>
-        <p className="mb-6 mt-1 text-slate-500">{t('Create your Attendify student account.')}</p>
+        <p className="mb-4 mt-1 text-slate-500">{t('Create your Attendify student account.')}</p>
+        <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          <p className="font-bold">🎓 {t('This registration is for students only.')}</p>
+          <p className="mt-1 text-xs text-amber-900">{t('Teacher and canteen manager access is given after approval — they cannot register themselves into those roles.')}</p>
+        </div>
         <div className="space-y-4">
           <Alert>{error}</Alert>
           <div><label className="mb-1 block font-medium">{t('Full name')}</label>
