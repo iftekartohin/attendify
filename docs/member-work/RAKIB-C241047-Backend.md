@@ -96,3 +96,8 @@ Department of CSE, IIUC · Attendify (Smart Campus Platform)
   security middleware, database schema.
 - Sprints: Sprint 1 core attendance API, Sprint 2 classroom/student-life
   APIs, Sprint 3 canteen/payment APIs + Atlas/Render backend configuration.
+
+## Update (2026-12-14, live site)
+- Separate `canteen` role with canteen-only API access; manager created by `backend/scripts/createCanteenManager.js` (teacher stays separate).
+- Delivery charge default ৳20 (pickup free), optional menu stock with auto Sold Out, new-order notification to canteen manager + teacher.
+- Live: https://attendify-0z1y.onrender.com · Code: https://github.com/iftekartohin/attendify

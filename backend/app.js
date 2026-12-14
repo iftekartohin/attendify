@@ -36,9 +36,21 @@ app.use('/api', require('./routes/extrasRoutes')); // classroom, campus, canteen
 // (frontend/dist), so the whole app runs from one URL/port.
 const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
 if (fs.existsSync(path.join(frontendDist, 'index.html'))) {
-  app.use(express.static(frontendDist));
+  // Hashed build assets can be cached forever; index.html must never be
+  // cached, otherwise browsers keep loading an old bundle after a deploy
+  // (which can show a blank page).
+  app.use(express.static(frontendDist, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  }));
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       return res.sendFile(path.join(frontendDist, 'index.html'));
     }
     return next();

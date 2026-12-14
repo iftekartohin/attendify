@@ -6,11 +6,12 @@ import { useLanguage } from '../context/LanguageContext';
 import Pagination from '../components/Pagination';
 
 // Order status flow differs for pickup vs delivery.
+// Canonical English status values (API + comparisons); translate only for display via t(next).
 const nextStatus = (o) => {
-  if (o.status === 'Received') return t('Preparing');
-  if (o.status === 'Preparing') return o.fulfilment === 'delivery' ? t('Out for delivery') : t('Ready');
-  if (o.status === 'Ready') return t('Completed');
-  if (o.status === 'Out for delivery') return t('Delivered');
+  if (o?.status === 'Received') return 'Preparing';
+  if (o?.status === 'Preparing') return o.fulfilment === 'delivery' ? 'Out for delivery' : 'Ready';
+  if (o?.status === 'Ready') return 'Completed';
+  if (o?.status === 'Out for delivery') return 'Delivered';
   return null;
 };
 const badge = (s) => ({
@@ -69,10 +70,10 @@ export default function Canteen() {
         api.get(`/canteen/orders?page=${op}&limit=5`),
         api.get('/canteen/settings'),
       ]);
-      setItems(m.data.items); setMenuPagination(m.data.pagination);
-      setOrders(o.data.orders); setOrdersPagination(o.data.pagination);
-      setSettings(st.data.settings);
-      if (isManager) setSales((await api.get('/canteen/sales')).data);
+      setItems(Array.isArray(m.data?.items) ? m.data.items : []); setMenuPagination(m.data?.pagination || null);
+      setOrders(Array.isArray(o.data?.orders) ? o.data.orders : []); setOrdersPagination(o.data?.pagination || null);
+      setSettings(st.data?.settings || null);
+      if (isManager) setSales((await api.get('/canteen/sales')).data || null);
     } catch (e) { setError(getErrorMessage(e)); }
   }, [isManager, menuPage, ordersPage]);
   useEffect(() => {
@@ -159,15 +160,15 @@ export default function Canteen() {
               <p className="text-xl font-bold"><span className="text-green-700">৳{sales.paidTotal ?? 0}</span> / <span className="text-red-600">৳{sales.unpaidTotal ?? 0}</span></p>
               {(sales.pendingTotal ?? 0) > 0 && <p className="text-sm text-amber-700">⏳ ৳{sales.pendingTotal} waiting TrxID verification</p>}</div>
             <div className="card"><p className="text-sm text-slate-500">{t('Top items today')}</p>
-              <p className="font-medium">{sales.topItems.slice(0, 3).map((i) => `${i.name} ×${i.qty}`).join(', ') || '—'}</p></div>
+              <p className="font-medium">{(Array.isArray(sales.topItems) ? sales.topItems : []).slice(0, 3).map((i) => `${i.name} ×${i.qty}`).join(', ') || '—'}</p></div>
           </div>
           {sales.byPaymentMethod && (
             <div className="card text-sm">
               <b>{t('By payment method:')}</b>{' '}
               {['cash', 'bkash', 'nagad'].map((m) => (
                 <span key={m} className="mr-4">
-                  {{ cash: t('💵 Cash on Delivery'), bkash: t('bKash'), nagad: t('Nagad') }[m]}: {sales.byPaymentMethod[m].orders} orders ·
-                  ৳{sales.byPaymentMethod[m].total} (paid ৳{sales.byPaymentMethod[m].paid}, unpaid ৳{sales.byPaymentMethod[m].unpaid})
+                  {{ cash: t('💵 Cash on Delivery'), bkash: t('bKash'), nagad: t('Nagad') }[m]}: {sales.byPaymentMethod[m]?.orders ?? 0} orders ·
+                  ৳{sales.byPaymentMethod[m]?.total ?? 0} (paid ৳{sales.byPaymentMethod[m]?.paid ?? 0}, unpaid ৳{sales.byPaymentMethod[m]?.unpaid ?? 0})
                 </span>
               ))}
             </div>
@@ -326,7 +327,7 @@ export default function Canteen() {
               <div className="flex flex-wrap items-center gap-4">
                 <div className="min-w-56 flex-1">
                   <p className="font-medium">
-                    {o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')} — <b>৳{o.total}</b>
+                    {(Array.isArray(o.items) ? o.items : []).map((i) => `${i?.name ?? ''} ×${i?.qty ?? 0}`).join(', ')} — <b>৳{o.total}</b>
                     <span className="block text-sm text-slate-500">
                       {t('Items: ৳{amount}', { amount: o.subtotal ?? (o.total - (o.deliveryFee || 0)) })}
                       {o.fulfilment === 'delivery'
@@ -337,7 +338,7 @@ export default function Canteen() {
                   </p>
                   <p className="text-sm text-slate-500">
                     {isManager && o.studentId?.name ? `${o.studentId.name} · ` : ''}
-                    {new Date(o.createdAt).toLocaleString()} · code <b>{o.pickupCode}</b>
+                    {o.createdAt ? new Date(o.createdAt).toLocaleString() : ''} · code <b>{o.pickupCode}</b>
                     {o.fulfilment === 'delivery'
                       ? <> · {t('🛵 Delivery to')} <b>{o.deliveryLocation}</b></>
                       : <> · {t('🏃 Pickup')}{o.pickupTime ? ` ${o.pickupTime}` : ''}</>}

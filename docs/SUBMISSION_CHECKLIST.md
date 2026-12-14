@@ -39,7 +39,7 @@ Team (CSE, IIUC): IFTEQAR UDDIN TOHIN (C241073) · Shaharia Abdullah Rakib
 | 29 | ClickUp (Epic/Feature/Story/Task/Subtask, backlog, sprints, burndown) | 🟡 Ready to recreate | Plan + import file ready: `docs/PROJECT_MANAGEMENT.md`, `docs/clickup-import.csv` (102 tasks assigned across the three team members). **Workspace itself must be created by the team** (needs ClickUp accounts). |
 | 30 | GitHub repo, main/develop/feature branches | 🟡 Ready to push | Workflow + exact commands: `docs/GITHUB_WORKFLOW.md`, PR template `.github/pull_request_template.md`. **Repo creation/push/PRs need team GitHub logins.** |
 | 31 | Pull requests + code review | 🟡 Process defined | Each member own `feature/*` branch, PR reviewed by another member, no self-merge (`docs/GITHUB_WORKFLOW.md`). Real PRs happen after push. |
-| 32 | Jest + Supertest tests | ✅ Done | 7 suites, **87/87 tests pass** (`cd backend && npm test`) |
+| 32 | Jest + Supertest tests | ✅ Done | 7 suites, **89/89 tests pass** (`cd backend && npm test`) |
 | 33 | Coverage ≥ 70% (80%+ preferred) | ✅ Done | **Lines 97.22%**, statements 94.49%, functions 97.45%, branches 80.90% — `docs/TEST_COVERAGE_REPORT.md` |
 | 34 | JWT authentication | ✅ Done | `backend/middleware/auth.js`, `backend/utils/token.js` |
 | 35 | Password hashing | ✅ Done | bcrypt |

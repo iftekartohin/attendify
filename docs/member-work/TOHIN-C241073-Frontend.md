@@ -87,3 +87,8 @@ Department of CSE, IIUC · Attendify (Smart Campus Platform)
   screens, pagination UI, responsive pass, live-demo preparation.
 - Sprints: Sprint 1 core screens, Sprint 2 classroom/student-life UI,
   Sprint 3 campus/canteen UI + design polish + demo lead.
+
+## Update (2026-12-14, live site)
+- Separate Canteen Manager login (`canteen@attendify.demo` / `Canteen123`) opens only the canteen pages; role-based landing is in `frontend/src/services/roleHome.js`.
+- Delivery charge ৳20 (pickup free), stock-left display, auto Sold Out in the canteen UI.
+- Live: https://attendify-0z1y.onrender.com · Code: https://github.com/iftekartohin/attendify

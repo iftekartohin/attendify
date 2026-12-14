@@ -2,6 +2,8 @@
 
 Date: 2026-12-13 · Requirement: Jest + Supertest, minimum 70% coverage.
 
+> **2026-12-14 update:** after adding the separate Canteen Manager role, delivery charge, new-order notification and menu stock, the suite was re-run: **7 suites, 89/89 tests pass, line coverage 97.17%**. The detailed tables below are from the 2026-12-13 run (87 tests).
+
 ## Result (exact, from the run below)
 
 | Metric | Coverage | Covered / Total |
